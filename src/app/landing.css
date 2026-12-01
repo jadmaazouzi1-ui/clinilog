@@ -26,7 +26,6 @@
 .lp-header-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .lp-hero { padding-top: var(--sp-12); padding-bottom: var(--sp-6); }
-.lp-kicker { font-size: var(--text-sm); color: var(--text-inverse-muted); margin-bottom: var(--sp-2); }
 .lp-hero h1 {
   font-size: var(--text-5xl);
   font-weight: 500;

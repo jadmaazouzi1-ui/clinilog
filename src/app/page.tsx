@@ -66,7 +66,6 @@ export default async function HomePage() {
         </header>
 
         <section className="lp-wrap lp-hero" aria-labelledby="lp-title">
-          <p className="lp-kicker">For pre-med students at Wake Forest</p>
           <h1 id="lp-title">Keep every hour ready for AMCAS.</h1>
           <p className="lp-sub">
             Log clinical work, shadowing, research and volunteering as it happens. When the application opens in
