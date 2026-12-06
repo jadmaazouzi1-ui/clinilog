@@ -100,3 +100,17 @@ Status of every item in the launch brief. DONE means built and verified, PARTIAL
 ### Keys
 No secret was ever committed: git history holds only the Supabase anon key, which is public by design. Rotation is not required. If you want a clean start before launch, these are the server keys, all in Netlify environment variables:
 `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `RATE_LIMIT_SECRET` (also update its SHA-256 in `private.app_config`), `CRON_SECRET`, `UNSUBSCRIBE_SECRET` (rotating it breaks unsubscribe links in emails already sent). The GitHub token used for pushes was replaced on 25 Nov 2026.
+
+## Phase 2 results (6 Dec 2026)
+
+| Item | Status | Notes |
+|---|---|---|
+| Privacy Policy from the code audit | DONE | Now also discloses redaction before Gemini, Sentry error reports, and the per-IP counters (`src/app/privacy/page.tsx`, `DATA_AUDIT.md` section 8) |
+| Third parties | DONE | Supabase, Netlify, Google Gemini, Resend, Sentry (when enabled). No Stripe and no analytics service exist in the code |
+| Terms billing placeholder | DONE | `/terms#billing`, "Paid features, billing and cancellation", for the Stripe task to fill in |
+| Version bump and re-acceptance | DONE | `LEGAL_VERSION` 2026-12-06; signed-in users see the four changes on `/legal/accept` at their next visit |
+| Contact email | PARTIAL, owner | The policies point to the Help Center form, which needs an account. People who cannot sign in have no way to reach you |
+| Governing law | PARTIAL, owner | North Carolina, confirmed by you on 21 Nov; please confirm again before launch, with a lawyer |
+| Minimum age | DONE | 18 and older (also required by Google's Gemini terms) |
+| Data sources | DONE, 2 UNKNOWN | `SOURCES_AUDIT.md`: the hour benchmarks (100, 40, 20, 40, 150) and the AMCAS 700-character note have no recorded source |
+| Everything else in Phase 2 | DONE | See the Phase 0 table |

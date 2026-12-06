@@ -79,7 +79,8 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Page views:</strong> which page you opened, when, and your account if you are signed in. We do not record your IP address or browser details with page views.</li>
           <li><strong>Usage counters:</strong> how many times a day you used an AI feature or an export, to enforce daily limits.</li>
-          <li><strong>Sign-in protection:</strong> counts of sign-in and password reset attempts, kept under your IP address or email address, to slow down password guessing.</li>
+          <li><strong>Abuse protection:</strong> counts of sign-in, sign-up and password reset attempts, AI requests, exports and page views, kept under your IP address (or, for password resets, your email address), to slow down password guessing and stop one network from overusing the service.</li>
+          <li><strong>Error reports:</strong> when something breaks on our server, the error message, the page address without anything after the &ldquo;?&rdquo;, and the time. No cookies, form contents or account details.</li>
           <li><strong>Email records:</strong> which emails we sent you and whether they went through.</li>
           <li><strong>Referrals:</strong> if you signed up through a classmate&apos;s link, that link&apos;s code. Your classmate sees only a count of sign-ups, not who signed up.</li>
           <li><strong>Server logs:</strong> our host, Netlify, logs each request (IP address, page, browser type and time) under its own policy. We do not use these logs for anything but running the site.</li>
@@ -131,8 +132,9 @@ export default function PrivacyPage() {
           </tbody>
         </table>
         <p>
-          We never send your name, email address or school to Google. Your entries may still contain personal details if
-          you wrote them there.
+          We never send your name, email address or school to Google. Before anything is sent, we also remove email addresses,
+          phone numbers, record numbers, Social Security style numbers and dates of birth that we can recognise in your text.
+          Names and other details can still get through if you wrote them, so keep them out.
         </p>
         <div className="legal-callout">
           <p>
@@ -165,6 +167,7 @@ export default function PrivacyPage() {
             <tr><td>Supabase</td><td>Database and sign-in. Sends sign-up confirmation and password reset emails, directly or through an email service we choose.</td><td>Everything listed in What we collect, except Netlify&apos;s logs. Stored in the United States.</td></tr>
             <tr><td>Netlify</td><td>Hosts the website</td><td>Every request as it passes through: IP address, page, browser type, and the pages and forms you load and send</td></tr>
             <tr><td>Google (Gemini API)</td><td>AI features</td><td>Only what the <a href="#ai">AI features</a> table lists, only when you use one</td></tr>
+            <tr><td>Sentry</td><td>Error tracking, when we turn it on</td><td>Error reports as described in What we collect: the error, the page address without query string, and the time. No account or form data.</td></tr>
             <tr><td>Resend</td><td>Sends weekly summary and reminder emails</td><td>Your email address and the email&apos;s content: hours and entry counts, and for reminders, entry titles and dates. Never descriptions or reflections.</td></tr>
           </tbody>
         </table>
@@ -207,7 +210,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Your account data stays until you delete it or delete your account.</li>
           <li>When you delete something, it leaves the live database right away. Our database provider keeps backups for a limited time, so a deleted item can remain in a backup until that backup expires. We do not restore deleted accounts from backups.</li>
-          <li>Sign-in protection counters kept under an IP address are not tied to your account and are not removed when you delete it. They hold only a count and a time.</li>
+          <li>Abuse protection counters kept under an IP address are not tied to your account and are not removed when you delete it. They hold only a count and a time. Error reports are kept by Sentry for up to 90 days.</li>
           <li>Stories you submitted are not linked to your account, so deleting your account does not remove them. Ask us through the Help Center and we will remove yours.</li>
           <li>Netlify keeps its request logs, and Google keeps AI inputs, under their own policies.</li>
         </ul>

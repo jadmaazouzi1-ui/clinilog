@@ -131,3 +131,9 @@ Full name and undergraduate school were removed from every prompt on 21 Nov 2026
 
 ## 7. Consent records
 `profiles.legal_version` and `legal_accepted_at`, set by `handle_new_user()` at sign-up and by `accept_legal()` afterwards; users cannot write them directly. The current version is `LEGAL_VERSION` in `src/lib/legal.ts`; the proxy sends anyone with an older version to `/legal/accept`.
+
+## 8. Changes on 6 Dec 2026 (legal version 2026-12-06)
+- **Redaction before Gemini:** `redactIdentifiers()` in `src/lib/aiGuard.ts` removes email addresses, phone numbers, SSN-style numbers, record numbers and dates of birth from every fenced block sent to Gemini.
+- **Sentry (optional processor):** when `SENTRY_DSN` is set, `src/instrumentation.ts` and `src/lib/errorReport.ts` send server errors: error type, message, stack, route, method, path without query string, time. No headers, cookies, bodies or user ids. Sentry's retention depends on the plan (30 days on the free Developer plan); the policy says "up to 90 days".
+- **More IP-keyed counters** in `auth_rate_limits`: `ai_ip`, `export_ip`, `pageview_ip`, keyed `ip:<address>`, alongside the existing sign-in, sign-up and reset counters. Not deleted with the account.
+- **Health check:** `/api/health` reads no user data.

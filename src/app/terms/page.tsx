@@ -20,6 +20,7 @@ const SECTIONS = [
   { id: "ai", title: "AI features" },
   { id: "data", title: "School and specialty information" },
   { id: "changes-service", title: "Changes to the service and cost" },
+  { id: "billing", title: "Paid features, billing and cancellation" },
   { id: "termination", title: "Ending your account" },
   { id: "ip", title: "Our content and your feedback" },
   { id: "links", title: "Links to other sites" },
@@ -138,6 +139,15 @@ export default function TermsPage() {
           We may add, change or remove features at any time. We do not charge for ClinicLog MD today. If we ever plan to
           charge for any part of it, we will tell you before the charge starts, and you can download your data or delete
           your account first. We cannot promise the service will always exist or stay the same.
+        </p>
+      </Section>
+
+      <Section id="billing" n={num()} title="Paid features, billing and cancellation">
+        <p>
+          Nothing in ClinicLog MD costs money today, and we do not collect payment details. If we add paid features, this
+          section will set out what they cost, how billing and renewal work, how to cancel and whether refunds are given,
+          before any charge. You will be asked to accept the updated terms first, and features you already use will not
+          move behind a payment without notice.
         </p>
       </Section>
 

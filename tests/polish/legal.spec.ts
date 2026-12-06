@@ -6,7 +6,7 @@ import { LEGAL_VERSION } from "../../src/lib/legal";
 // version shown, and the consent wiring around them.
 
 const PRIVACY_IDS = ["who", "collect", "use", "ai", "sharing", "patients", "choices", "retention", "security", "cookies", "age", "international", "rights", "changes", "contact"];
-const TERMS_IDS = ["acceptance", "eligibility", "service", "content", "use", "ai", "data", "changes-service", "termination", "ip", "links", "disclaimer", "liability", "indemnity", "law", "changes", "general", "contact"];
+const TERMS_IDS = ["acceptance", "eligibility", "service", "content", "use", "ai", "data", "changes-service", "billing", "termination", "ip", "links", "disclaimer", "liability", "indemnity", "law", "changes", "general", "contact"];
 
 for (const [path, ids, h1] of [["/privacy", PRIVACY_IDS, "Privacy Policy"], ["/terms", TERMS_IDS, "Terms of Service"]] as const) {
   test(`${path} has a summary, contents that resolve, and the current version`, async ({ page }) => {
