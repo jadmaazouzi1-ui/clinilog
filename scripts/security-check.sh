@@ -17,6 +17,7 @@ step() { # name, command...
 }
 
 step "npm audit: no high or critical" npm audit --audit-level=high
+step "lockfile installs cleanly on Linux deploy hosts" node -e "const l=require('./package-lock.json');const bad=Object.entries(l.packages).filter(([k,v])=>k&&!v.version&&!v.link).map(([k])=>k);if(bad.length){console.error('no version:',bad.join(', '));process.exit(1)}"
 step "no .env file tracked by git" bash -c '! git ls-files | grep -E "(^|/)\.env($|\.)" | grep -v "\.example$"'
 step "no service role key referenced in client code" bash -c '! grep -rl "SUPABASE_SERVICE_ROLE_KEY" src | xargs grep -l "\"use client\"" 2>/dev/null | grep .'
 step "no NEXT_PUBLIC secret names" bash -c '! grep -rhoE "NEXT_PUBLIC_[A-Z_]*(SECRET|SERVICE|KEY_PRIVATE|RESEND|GEMINI)[A-Z_]*" src | grep .'

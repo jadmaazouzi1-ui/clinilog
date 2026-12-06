@@ -158,3 +158,7 @@ No secret was ever committed: git history holds only the Supabase anon key, whic
 | Contact email | PARTIAL: Help Center only, which needs an account |
 | Governing law | PARTIAL: North Carolina, confirm with a lawyer |
 | Data sources marked unknown | PARTIAL: the hour benchmarks and the 700-character note on `/data-sources` |
+
+## Deploy (6 Dec 2026)
+
+The first push failed every deploy: the Next 16.5.0 upgrade had left three optional Linux packages in `package-lock.json` with no version, so `npm ci` broke on the Linux build hosts while local builds passed. Repaired in `885ca97`; `npm run security-check` now fails on that problem. All three Vercel deploy checks passed afterwards, and on www.cliniclogmd.com: `/api/health` returns `"database":"ok"`, `/sw.js` and `/offline.html` are served, the CSP includes `worker-src` and `manifest-src`, the iOS meta is present, and the public security and polish tests pass (80 of 80).
