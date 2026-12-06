@@ -128,3 +128,33 @@ No secret was ever committed: git history holds only the Supabase anon key, whic
 | Safe areas | DONE | Left and right insets on `body`, bottom inset on the tab bar (now `64px` plus the inset), the page padding and the install card |
 | 44px targets, 16px inputs, no sideways scroll | DONE | Checked at 390px on the logger and Overview: inputs 16px, no horizontal scroll; only inline text links are shorter than 44px, which WCAG allows |
 | Bottom-friendly logger | DONE | Save and Cancel stick just above the tab bar on phones (`.form-actions` in `src/app/globals.css`) |
+
+## Phase 4 results (6 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Type check (`npx tsc --noEmit`) | Pass |
+| Lint | 0 errors. 6 older warnings (unused variables in `PostbaccView.tsx`, `SchoolList.tsx`, `build-schools.mjs`, one in `AccountData.tsx`, one stale directive in `sanitize.ts`); none affect behaviour. The one error, in the new `InstallPrompt.tsx`, was fixed |
+| Design check (no em dashes, palette) | Pass |
+| Production build | Pass |
+| `npm audit` | 0 vulnerabilities |
+| axe (WCAG 2.1 AA and best practice) | 0 violations on 10 public pages at 1280px and 390px. Fixed one: the landing hero sat outside `<main>` (`src/app/page.tsx`) |
+| Lighthouse 12 | Accessibility 100, Best practices 100, SEO 100 on `/`, `/about`, `/auth/login`, `/auth/signup`, `/privacy`, `/data-sources`. Performance 92 to 95. Lighthouse 12 no longer has a PWA category; the manifest, icons, service worker and offline page were checked by hand in Phase 3 |
+| Playwright (security, polish, checks, tour logic, auth, navigation) | 144 passed, 4 skipped. The 4 need two test accounts in `.env.test.local` (see below) |
+| Two-account isolation | DONE in SQL (Phase 1): each user sees and changes only their own rows on every table; forged inserts for another user are refused. The browser version is `tests/security/users.spec.ts`, waiting on test accounts |
+| Sign-up acceptance | DONE: the checkbox is required (`tests/polish/legal.spec.ts`) and the version and time are stored with the profile |
+| Export and deletion | DONE: export returns only the signed-in user's rows; delete removes the account and every row through cascades (checked in a rolled-back transaction) |
+
+## Still open, all owner actions
+
+| Item | Status |
+|---|---|
+| Two test accounts for the browser RLS tests | MISSING: add `TEST_USER_A_*` and `TEST_USER_B_*` to `.env.test.local`, then `npm run test:security` |
+| Leaked password protection | PARTIAL: needs the Supabase Pro plan |
+| Backups | PARTIAL: free plan, so run the manual dump above before launch and weekly |
+| Sentry | PARTIAL: code is ready; set `SENTRY_DSN` in Netlify to turn it on. Browser-side errors are not reported |
+| UptimeRobot | MISSING: create the monitor on `/api/health` as described above |
+| Site URL and redirect URLs | PARTIAL: confirm in Supabase as listed in 2f |
+| Contact email | PARTIAL: Help Center only, which needs an account |
+| Governing law | PARTIAL: North Carolina, confirm with a lawyer |
+| Data sources marked unknown | PARTIAL: the hour benchmarks and the 700-character note on `/data-sources` |

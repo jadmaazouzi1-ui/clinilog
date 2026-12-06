@@ -53,7 +53,7 @@ export default async function HomePage() {
 
   return (
     <div className="lp">
-      <div className="lp-band">
+      <div className="lp-band lp-band-head">
         <header className="lp-wrap lp-header">
           <Link href="/" className="lp-wordmark">
             <Logo size={28} />
@@ -64,31 +64,33 @@ export default async function HomePage() {
             <Link href="/auth/login">Sign in</Link>
           </nav>
         </header>
-
-        <section className="lp-wrap lp-hero" aria-labelledby="lp-title">
-          <h1 id="lp-title">Keep every hour ready for AMCAS.</h1>
-          <p className="lp-sub">
-            Log clinical work, shadowing, research and volunteering as it happens. When the application opens in
-            May, your dates, totals and descriptions are already in one place.
-          </p>
-          <div className="lp-cta">
-            <Link href="/auth/signup" className="btn btn-primary lp-btn-lg">Create an account</Link>
-            <p className="lp-cta-note">Sign up with your @wfu.edu email.</p>
-          </div>
-        </section>
-
-        <figure className="lp-shot lp-shot-hero">
-          <Image
-            src={overview}
-            alt="The ClinicLog MD Overview page: 746 hours across 7 entries, a row of totals, and the Your path panel with one branch per category."
-            sizes="(min-width: 1200px) 1100px, 92vw"
-            priority
-          />
-          <figcaption>The Overview page, filled with sample data.</figcaption>
-        </figure>
       </div>
 
       <main>
+        <div className="lp-band">
+          <section className="lp-wrap lp-hero" aria-labelledby="lp-title">
+            <h1 id="lp-title">Keep every hour ready for AMCAS.</h1>
+            <p className="lp-sub">
+              Log clinical work, shadowing, research and volunteering as it happens. When the application opens in
+              May, your dates, totals and descriptions are already in one place.
+            </p>
+            <div className="lp-cta">
+              <Link href="/auth/signup" className="btn btn-primary lp-btn-lg">Create an account</Link>
+              <p className="lp-cta-note">Sign up with your @wfu.edu email.</p>
+            </div>
+          </section>
+
+          <figure className="lp-shot lp-shot-hero">
+            <Image
+              src={overview}
+              alt="The ClinicLog MD Overview page: 746 hours across 7 entries, a row of totals, and the Your path panel with one branch per category."
+              sizes="(min-width: 1200px) 1100px, 92vw"
+              priority
+            />
+            <figcaption>The Overview page, filled with sample data.</figcaption>
+          </figure>
+        </div>
+
         <section className="lp-wrap lp-facts" aria-labelledby="lp-facts-title">
           <h2 id="lp-facts-title">What is in it</h2>
           <dl>

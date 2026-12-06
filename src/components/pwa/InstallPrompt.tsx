@@ -47,9 +47,13 @@ export default function InstallPrompt() {
     const ua = navigator.userAgent;
     const ios = /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
     const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-    if (ios && safari) setMode("ios");
+    // Shown after first paint, so the card never delays the page.
+    const timer = ios && safari ? window.setTimeout(() => setMode("ios"), 0) : undefined;
 
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   if (mode === "none" || pathname !== "/dashboard") return null;
