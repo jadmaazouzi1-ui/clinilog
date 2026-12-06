@@ -9,6 +9,7 @@ import ThemeToggle from "./ThemeToggle";
 import PageView from "./PageView";
 import TourRoot from "./tour/TourRoot";
 import HelpButton from "./tour/HelpButton";
+import InstallPrompt from "./pwa/InstallPrompt";
 import PageTourLink from "./tour/PageTourLink";
 
 export interface BreadcrumbItem {
@@ -161,7 +162,7 @@ export default function AppShell({ userEmail, activePath, breadcrumbs, children 
 
 
       {/* Main content */}
-      <div className="md:ml-[220px] pb-[80px] md:pb-0">
+      <div className="app-main md:ml-[220px]">
         <div className="flex items-center justify-between gap-3 px-6 md:px-8 pt-6 pb-1">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 flex-wrap min-w-0">
             {crumbs.map((crumb, i) => (
@@ -205,7 +206,7 @@ export default function AppShell({ userEmail, activePath, breadcrumbs, children 
         aria-label="Tabs"
         className="app-bottomnav md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-stretch"
         style={{
-          height: 64,
+          height: "calc(64px + env(safe-area-inset-bottom))",
           backgroundColor: "var(--surface)",
           borderTop: "1px solid var(--border)",
           paddingBottom: "env(safe-area-inset-bottom)",
@@ -344,6 +345,7 @@ export default function AppShell({ userEmail, activePath, breadcrumbs, children 
 
       <AIAdvisorButton />
       <TourRoot />
+      <InstallPrompt />
     </div>
   );
 }

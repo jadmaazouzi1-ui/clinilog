@@ -114,3 +114,17 @@ No secret was ever committed: git history holds only the Supabase anon key, whic
 | Minimum age | DONE | 18 and older (also required by Google's Gemini terms) |
 | Data sources | DONE, 2 UNKNOWN | `SOURCES_AUDIT.md`: the hour benchmarks (100, 40, 20, 40, 150) and the AMCAS 700-character note have no recorded source |
 | Everything else in Phase 2 | DONE | See the Phase 0 table |
+
+## Phase 3 results (6 Dec 2026)
+
+| Item | Status | Notes |
+|---|---|---|
+| Manifest | DONE | `src/app/manifest.ts`: "ClinicLog MD", start `/dashboard`, standalone, black theme and background from `PALETTE`, icons 192, 512 and maskable 512 (`public/`, made by `npm run icons` from the logo) |
+| iOS | DONE | `appleWebApp` in `src/app/layout.tsx` (capable, title, solid black status bar), `apple-touch-icon` from `src/app/apple-icon.png`, `viewport-fit=cover` |
+| Service worker | DONE | `public/sw.js`, registered in production by `src/components/pwa/ServiceWorker.tsx`. Caches only hashed `/_next/static/` files and icons; pages always come from the network and are never stored; `/api/`, `/auth/`, Supabase and non-GET requests are not touched. Verified on a production build: 16 cache entries, none of them pages or API responses |
+| Offline page | DONE | `public/offline.html`, shown when a page load fails offline (verified) |
+| CSP for the worker | DONE | `worker-src 'self'` and `manifest-src 'self'` in `src/proxy.ts`; `/sw.js` served with `no-cache` (`next.config.ts`) |
+| Install prompt | DONE | `src/components/pwa/InstallPrompt.tsx`: Android and desktop Chrome use the browser prompt; iPhone and iPad Safari get a one-time "tap Share, then Add to Home Screen" note. Overview only, dismissed for good once closed, hidden when installed |
+| Safe areas | DONE | Left and right insets on `body`, bottom inset on the tab bar (now `64px` plus the inset), the page padding and the install card |
+| 44px targets, 16px inputs, no sideways scroll | DONE | Checked at 390px on the logger and Overview: inputs 16px, no horizontal scroll; only inline text links are shorter than 44px, which WCAG allows |
+| Bottom-friendly logger | DONE | Save and Cancel stick just above the tab bar on phones (`.form-actions` in `src/app/globals.css`) |

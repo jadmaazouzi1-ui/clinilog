@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers: securityHeaders },
       // API responses carry per-user data and must never be cached by a
       // browser or shared proxy.
+      // The service worker must be rechecked on every visit so a new
+      // version takes over promptly.
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }],
+      },
       {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],

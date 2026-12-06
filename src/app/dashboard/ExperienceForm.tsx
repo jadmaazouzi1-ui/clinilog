@@ -140,7 +140,7 @@ export default function ExperienceForm({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2" style={{ paddingTop: "var(--sp-1)" }}>
+        <div className="form-actions flex flex-wrap items-center gap-2">
           <button type="submit" className="btn btn-primary" data-tour="f-save">
             {submitLabel}
           </button>

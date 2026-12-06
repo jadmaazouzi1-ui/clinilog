@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import ThemeSync from "@/components/ThemeSync";
+import ServiceWorker from "@/components/pwa/ServiceWorker";
 import { Newsreader, Public_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
@@ -30,6 +31,10 @@ export const metadata: Metadata = {
   // else, so pages set no title of their own and there is no title template.
   openGraph: { title: "ClinicLog MD", siteName: "ClinicLog MD", type: "website" },
   twitter: { card: "summary_large_image", title: "ClinicLog MD" },
+  // Home Screen install on iOS: full screen, the name under the icon, and a
+  // solid status bar so nothing draws under it. The icon is src/app/apple-icon.png.
+  appleWebApp: { capable: true, title: "ClinicLog MD", statusBarStyle: "black" },
+  formatDetection: { telephone: false },
 };
 
 // Next.js 16 emits <meta name="viewport" content="..."> from this export.
@@ -39,6 +44,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Lets the app use the whole screen on phones with a notch or home bar;
+  // safe-area padding in globals.css keeps content clear of them.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: PALETTE.paper },
     { media: "(prefers-color-scheme: dark)", color: PALETTE.black },
@@ -79,6 +87,7 @@ export default async function RootLayout({
         style={{ backgroundColor: "var(--background)", color: "var(--text)" }}
       >
         <ThemeSync />
+        <ServiceWorker />
         {children}
       </body>
     </html>
