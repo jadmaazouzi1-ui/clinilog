@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { serverError } from "@/lib/http";
+import { serverError, readJson } from "@/lib/http";
 import { settingsRequest } from "@/lib/settingsGuard";
 
 const Body = z
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
   let body: z.infer<typeof Body>;
   try {
-    body = Body.parse(await request.json());
+    body = await readJson(request, Body);
   } catch {
     return NextResponse.json({ error: "Invalid settings." }, { status: 400 });
   }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { serverError } from "@/lib/http";
+import { serverError, readJson } from "@/lib/http";
 import { settingsRequest } from "@/lib/settingsGuard";
 
 const ISO = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   let body: z.infer<typeof Add>;
   try {
-    body = Add.parse(await request.json());
+    body = await readJson(request, Add);
   } catch {
     return NextResponse.json({ error: "Use a start and end date, end on or after start, up to about a year long." }, { status: 400 });
   }

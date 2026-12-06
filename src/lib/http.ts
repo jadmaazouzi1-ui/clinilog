@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import { SITE_URL } from "./site";
 
 /** 429 with a Retry-After header, as clients and proxies expect. */
@@ -45,4 +46,18 @@ export function forbiddenOrigin() {
 export function serverError(tag: string, err: unknown, status = 500) {
   console.error(`[${tag}]`, err instanceof Error ? err.message : err);
   return NextResponse.json({ error: "Something went wrong. Please try again." }, { status });
+}
+
+/**
+ * Read a JSON body with a size cap, then validate it. Route handlers have no
+ * built-in body limit, so without this a client could post megabytes that the
+ * server parses before any check runs. Throws on oversize, bad JSON or a
+ * schema mismatch; callers already answer 400 in their catch.
+ */
+export async function readJson<T extends z.ZodType>(request: Request, schema: T, maxBytes = 16_384): Promise<z.infer<T>> {
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > maxBytes) throw new Error("body too large");
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > maxBytes) throw new Error("body too large");
+  return schema.parse(JSON.parse(text));
 }

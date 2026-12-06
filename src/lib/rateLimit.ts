@@ -61,7 +61,10 @@ export type AuthLimitAction =
   | "login"
   | "forgot_password"
   | "forgot_password_ip"
-  | "story_submit";
+  | "story_submit"
+  | "ai_ip"
+  | "export_ip"
+  | "pageview_ip";
 
 /**
  * The database function is callable with the public anon key, because these
@@ -99,18 +102,39 @@ export async function checkAuthRateLimit(
   return { allowed: !!data.allowed, remaining: Number(data.remaining ?? 0) };
 }
 
-// Client IP for per-IP limits. Vercel sets x-vercel-forwarded-for and x-real-ip
-// itself; a client can prepend arbitrary values to x-forwarded-for, so that
-// header is only a last resort and only its last hop is trusted.
+// Client IP for per-IP limits. Only headers the host sets itself can be
+// trusted: Netlify sets x-nf-client-connection-ip and overwrites any value a
+// client sends. x-vercel-forwarded-for is trusted only when running on
+// Vercel; on Netlify a client could set it to anything and get a fresh limit
+// with every request. x-forwarded-for is a last resort, last hop only.
 export function clientIpFrom(headersList: Headers): string {
-  const vercel = headersList.get("x-vercel-forwarded-for");
-  if (vercel) return vercel.split(",")[0].trim().slice(0, 64);
-  const real = headersList.get("x-real-ip");
-  if (real) return real.trim().slice(0, 64);
+  const netlify = headersList.get("x-nf-client-connection-ip");
+  if (netlify) return netlify.trim().slice(0, 64);
+  if (process.env.VERCEL) {
+    const vercel = headersList.get("x-vercel-forwarded-for");
+    if (vercel) return vercel.split(",")[0].trim().slice(0, 64);
+  }
   const fwd = headersList.get("x-forwarded-for");
   if (fwd) {
     const hops = fwd.split(",").map((h) => h.trim()).filter(Boolean);
     return (hops[hops.length - 1] ?? "unknown").slice(0, 64);
   }
   return "unknown";
+}
+
+// Per-IP ceilings on top of the per-user quotas, so one network cannot burn
+// through the AI or export budget with many accounts. Set well above what a
+// shared campus network would reach in normal use.
+const IP_LIMITS = {
+  ai: { action: "ai_ip", max: 150, window: 86400 },
+  export: { action: "export_ip", max: 40, window: 86400 },
+} as const;
+
+export async function checkIpRateLimit(
+  supabase: SupabaseClient,
+  headersList: Headers,
+  kind: keyof typeof IP_LIMITS
+): Promise<RateLimitResult> {
+  const l = IP_LIMITS[kind];
+  return checkAuthRateLimit(supabase, `ip:${clientIpFrom(headersList)}`, l.action, l.max, l.window);
 }

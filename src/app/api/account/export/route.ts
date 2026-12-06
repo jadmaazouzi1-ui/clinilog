@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { checkUserRateLimit } from "@/lib/rateLimit";
+import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
 
 /**
@@ -29,7 +29,7 @@ const TABLES = [
   "finding_dismissals",
 ] as const;
 
-export async function GET() {
+export async function GET(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -37,6 +37,10 @@ export async function GET() {
   const limit = await checkUserRateLimit(supabase, "data_export");
   if (!limit.allowed) {
     return tooManyRequests("Export limit reached (5/day). Try again tomorrow.", secondsUntilUtcMidnight());
+  }
+  const ipLimit = await checkIpRateLimit(supabase, request.headers, "export");
+  if (!ipLimit.allowed) {
+    return tooManyRequests("Too many requests from this network today. Try again tomorrow.", secondsUntilUtcMidnight());
   }
 
   try {

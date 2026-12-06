@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { forbiddenOrigin, isSameOrigin } from "@/lib/http";
+import { z } from "zod";
+import { forbiddenOrigin, isSameOrigin, readJson } from "@/lib/http";
+import { checkAuthRateLimit, clientIpFrom } from "@/lib/rateLimit";
+
+const Body = z.object({ path: z.string().max(512) }).strict();
 
 /** Record a page view for the owner-only analytics page. */
 export async function POST(request: Request) {
@@ -8,8 +12,7 @@ export async function POST(request: Request) {
 
   let path = "";
   try {
-    const body = await request.json();
-    path = String(body?.path ?? "");
+    ({ path } = await readJson(request, Body, 1024));
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
@@ -23,6 +26,11 @@ export async function POST(request: Request) {
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+
+  // Anyone can record a view, so cap each network to stop the table being
+  // filled from a script. Over the cap the view is dropped quietly.
+  const ip = await checkAuthRateLimit(supabase, `ip:${clientIpFrom(request.headers)}`, "pageview_ip", 2000, 86400);
+  if (!ip.allowed) return NextResponse.json({ ok: true });
 
   await supabase.from("page_visits").insert({
     user_id: user?.id ?? null,

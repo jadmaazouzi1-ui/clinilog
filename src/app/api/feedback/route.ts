@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { checkUserRateLimit } from "@/lib/rateLimit";
-import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
+import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests, readJson } from "@/lib/http";
 import { sanitizeText } from "@/lib/sanitize";
 
 const Body = z.object({
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
 
   let body: z.infer<typeof Body>;
   try {
-    body = Body.parse(await request.json());
+    body = await readJson(request, Body);
   } catch {
     return NextResponse.json({ error: "Write between 1 and 1,000 characters." }, { status: 400 });
   }

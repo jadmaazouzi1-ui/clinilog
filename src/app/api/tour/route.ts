@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { forbiddenOrigin, isSameOrigin, serverError } from "@/lib/http";
+import { forbiddenOrigin, isSameOrigin, serverError, readJson } from "@/lib/http";
 import { MODULE_IDS } from "@/lib/tour/modules";
 import { META, isNewAccount } from "@/lib/tour/logic";
 
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
   let body: z.infer<typeof Update>;
   try {
-    body = Update.parse(await request.json());
+    body = await readJson(request, Update);
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }

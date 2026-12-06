@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { forbiddenOrigin, isSameOrigin, serverError } from "@/lib/http";
+import { forbiddenOrigin, isSameOrigin, serverError, readJson } from "@/lib/http";
 
 const Body = z.object({ confirm: z.literal("DELETE") });
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    Body.parse(await request.json());
+    await readJson(request, Body);
   } catch {
     return NextResponse.json({ error: 'Type DELETE to confirm.' }, { status: 400 });
   }

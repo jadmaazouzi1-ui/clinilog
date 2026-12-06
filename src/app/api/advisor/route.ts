@@ -3,10 +3,10 @@ import { cleanAiText, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { checkUserRateLimit } from "@/lib/rateLimit";
+import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { UNTRUSTED_DATA_RULES, fence } from "@/lib/aiGuard";
-import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
+import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests, readJson } from "@/lib/http";
 
 // Bounded so one request cannot run up an unbounded token bill.
 const Body = z.object({
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
   let parsed: z.infer<typeof Body>;
   try {
-    parsed = Body.parse(await req.json());
+    parsed = await readJson(req, Body, 65536);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
@@ -49,6 +49,10 @@ export async function POST(req: NextRequest) {
   const limit = await checkUserRateLimit(supabase, "advisor");
   if (!limit.allowed) {
     return tooManyRequests("Daily AI limit reached. Come back tomorrow.", secondsUntilUtcMidnight());
+  }
+  const ipLimit = await checkIpRateLimit(supabase, req.headers, "ai");
+  if (!ipLimit.allowed) {
+    return tooManyRequests("Too many requests from this network today. Try again tomorrow.", secondsUntilUtcMidnight());
   }
 
   // The student's context is built here from their own rows. It used to be

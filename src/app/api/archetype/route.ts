@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { cleanAiDeep, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { checkUserRateLimit } from "@/lib/rateLimit";
+import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { ARCHETYPES, ArchetypeAnalysis } from "@/lib/archetypes";
 import { formatHours } from "@/lib/types";
 import { z } from "zod";
@@ -38,6 +38,10 @@ export async function POST(req: Request) {
   const limit = await checkUserRateLimit(supabase, "archetype");
   if (!limit.allowed) {
     return tooManyRequests("Daily archetype limit reached (3/day). Come back tomorrow.", secondsUntilUtcMidnight());
+  }
+  const ipLimit = await checkIpRateLimit(supabase, req.headers, "ai");
+  if (!ipLimit.allowed) {
+    return tooManyRequests("Too many requests from this network today. Try again tomorrow.", secondsUntilUtcMidnight());
   }
 
   // Pull profile + experiences

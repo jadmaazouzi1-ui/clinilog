@@ -62,3 +62,41 @@ Status of every item in the launch brief. DONE means built and verified, PARTIAL
 | 44px targets | DONE | `.btn`, `.field`, nav items have `min-height: 44px` |
 | Safe-area insets | PARTIAL | Bottom nav only (`src/components/AppShell.tsx`) |
 | Bottom-friendly logger actions | MISSING | Save button sits at the end of a long form |
+
+## Phase 1 results (6 Dec 2026)
+
+| # | Item | Status | What changed or what is left |
+|---|---|---|---|
+| 1a | RLS, two accounts | DONE | All 21 public tables have RLS on. Two-account test run inside a rolled-back transaction on the live database: A read 0 of B's experiences, schools and profile, updated 0 and deleted 0 of B's rows, inserting a row as B was refused (42501), A could write its own. The Playwright version (`tests/security/users.spec.ts`) still needs two test accounts in `.env.test.local` |
+| 1b | Service role key | DONE | Server routes only; script check in `scripts/security-check.sh` |
+| 1c | Security advisor | PARTIAL | Remaining findings are intended: `auth_rate_limits` and `private.app_config` deny all access (no policy by design); SECURITY DEFINER functions each check `auth.uid()` or a server-held secret (`check_auth_rate_limit`), and `public_stats` returns only totals for the landing page. **Owner:** leaked password protection is an Auth setting, available on the Pro plan |
+| 2b | Password rules | PARTIAL | 10 to 128 characters, checked on the server. Breach check needs the setting above |
+| 2d | Session cookies | DONE | `secure`, `SameSite=Lax`, `path=/` set in production on all three Supabase clients (`src/lib/supabase/*.ts`, `src/proxy.ts`) |
+| 2f | Site URL and redirect URLs | PARTIAL, owner | Supabase > Authentication > URL Configuration. Site URL `https://www.cliniclogmd.com`. Redirect URLs: `https://www.cliniclogmd.com/**`, `https://cliniclogmd.com/**`, `https://clinilogmd.netlify.app/**`, `http://localhost:3000/**` |
+| 3b | zod everywhere | DONE | `theme` and `pageview` now validate with zod |
+| 3e | Request size limits | DONE | `readJson()` in `src/lib/http.ts`: 16 KB default, 64 KB for the advisor, 1 KB for theme and pageview; used by every route that reads a body. Test 14 in `tests/security/public.spec.ts` |
+| 4 | Rate limits | DONE | Fixed the IP bypass: `clientIpFrom()` now trusts Netlify's `x-nf-client-connection-ip` and ignores `x-vercel-forwarded-for` off Vercel (unit test added). Added per-IP limits: AI 150 a day, exports 40 a day, anonymous page views 2000 a day, on top of the per-user limits. Uses the existing Supabase table, no new service |
+| 7a | npm audit | DONE | `npm audit fix`: Next.js 16.4.3 to 16.5.0 (fixes the high advisory). 0 vulnerabilities |
+| 7b | Pinned versions | DONE | Every dependency in `package.json` is an exact version; Dependabot proposes updates weekly |
+| 8b | Patient identifiers | DONE | `redactIdentifiers()` in `src/lib/aiGuard.ts` removes emails, phone numbers, SSN-style numbers, record numbers and dates of birth from everything sent to Gemini; ordinary dates stay. Unit tested. Names cannot be caught this way, so the logger warning stays |
+| 9a | Backups | PARTIAL, owner | The organisation is on the Supabase **free plan**, which has no backups you can restore yourself. See "Backups and restore" below |
+| 9b | Error tracking | DONE, needs key | `src/instrumentation.ts` sends every server error to Sentry when `SENTRY_DSN` is set in Netlify (no SDK, no cookies, headers, query strings or bodies sent); without it errors go to the Netlify function log. Browser errors are not reported |
+| 9c | `/api/health` | DONE | `src/app/api/health/route.ts`: 200 with `{"status":"ok","database":"ok"}`, 503 if the database does not answer. Test 13 |
+| 9d | Monitoring notes | DONE | Below |
+| 10 | Security check | DONE | `npm run security-check` (or `BASE_URL=https://www.cliniclogmd.com npm run security-check`) |
+
+### Backups and restore
+- Free plan: Supabase keeps internal copies for its own recovery only. Until you move to Pro (daily backups kept 7 days, restore from Dashboard > Database > Backups), take your own:
+  1. Supabase Dashboard > Project Settings > Database: copy the connection string (session pooler) and your database password.
+  2. On your Mac: `npx supabase db dump --db-url "<connection string>" -f backup-$(date +%F).sql` and `npx supabase db dump --db-url "<connection string>" --data-only -f data-$(date +%F).sql`.
+  3. Keep the files somewhere private (not in the repo). Weekly is enough at launch.
+- Restore into a new project: create the project, run every file in `supabase/migrations` in order, then `psql "<new connection string>" -f data-<date>.sql`, then point the Netlify env vars at the new project.
+
+### Monitoring
+- **UptimeRobot** (free): add an HTTP(s) monitor for `https://www.cliniclogmd.com/api/health`, every 5 minutes, keyword `"database":"ok"`, alert to your email.
+- **Certificates:** Netlify renews Let's Encrypt certificates automatically. In Netlify > Domain management > HTTPS, check the renewal date after launch, and turn on email notifications for deploy and domain events (User settings > Notifications). UptimeRobot also warns when a certificate is near expiry if you enable SSL monitoring on the monitor.
+- **Sentry:** create a free project (platform Node), copy the DSN into Netlify > Site configuration > Environment variables as `SENTRY_DSN`, redeploy.
+
+### Keys
+No secret was ever committed: git history holds only the Supabase anon key, which is public by design. Rotation is not required. If you want a clean start before launch, these are the server keys, all in Netlify environment variables:
+`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `RATE_LIMIT_SECRET` (also update its SHA-256 in `private.app_config`), `CRON_SECRET`, `UNSUBSCRIBE_SECRET` (rotating it breaks unsubscribe links in emails already sent). The GitHub token used for pushes was replaced on 25 Nov 2026.

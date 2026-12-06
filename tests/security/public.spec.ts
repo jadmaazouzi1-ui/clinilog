@@ -156,3 +156,21 @@ test("12. sign-up refuses non-@wfu.edu emails, even straight to Supabase", async
   expect(error).not.toBeNull();
   expect(data.user).toBeNull();
 });
+
+test("13. health endpoint reports the database and leaks nothing", async ({ request }) => {
+  const res = await request.get("/api/health");
+  expect([200, 503]).toContain(res.status());
+  const body = await res.json();
+  expect(Object.keys(body).sort()).toEqual(["database", "ms", "status"]);
+  expect(res.headers()["cache-control"]).toContain("no-store");
+});
+
+test("14. oversized or malformed bodies get a short generic error", async ({ request }) => {
+  for (const data of [JSON.stringify({ theme: "dark", pad: "x".repeat(50_000) }), "{not json"]) {
+    const res = await request.post("/api/pageview", { headers: { "Content-Type": "application/json" }, data });
+    expect([400, 403]).toContain(res.status());
+    const text = await res.text();
+    expect(text.length).toBeLessThan(200);
+    expect(text).not.toMatch(/stack|at \w+ \(|node_modules/i);
+  }
+});

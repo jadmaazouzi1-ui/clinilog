@@ -56,6 +56,8 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      // Session cookies only over HTTPS in production (localhost dev is HTTP).
+      cookieOptions: { secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" },
       cookies: {
         getAll() {
           return request.cookies.getAll();

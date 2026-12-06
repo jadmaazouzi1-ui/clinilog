@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { cleanAiDeep, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { checkUserRateLimit } from "@/lib/rateLimit";
+import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
 import { UNTRUSTED_DATA_RULES, fence } from "@/lib/aiGuard";
@@ -22,6 +22,10 @@ export async function POST(req: Request) {
   const limit = await checkUserRateLimit(supabase, "outline");
   if (!limit.allowed) {
     return tooManyRequests("Daily outline limit reached (10/day). Come back tomorrow.", secondsUntilUtcMidnight());
+  }
+  const ipLimit = await checkIpRateLimit(supabase, req.headers, "ai");
+  if (!ipLimit.allowed) {
+    return tooManyRequests("Too many requests from this network today. Try again tomorrow.", secondsUntilUtcMidnight());
   }
 
   const { profileRow, experiences, summary } = await buildAiProfile(supabase, user.id);
