@@ -27,6 +27,8 @@ const TABLES = [
   "notification_log",
   "user_breaks",
   "finding_dismissals",
+  "subscriptions",
+  "ai_usage",
 ] as const;
 
 export async function GET(request: Request) {

@@ -17,7 +17,7 @@ const STATUS_COLOR: Record<string, string> = {
   Submitted: "var(--text)",
 };
 
-export default function RecommendationsView({ letters }: { letters: Recommendation[] }) {
+export default function RecommendationsView({ letters, readOnly = false }: { letters: Recommendation[]; readOnly?: boolean }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -47,12 +47,14 @@ export default function RecommendationsView({ letters }: { letters: Recommendati
         <p className="section-title flex items-center gap-2" style={{ margin: 0, border: 0, padding: 0 }}>
           Letters
         </p>
-        <button onClick={() => setAdding(!adding)} className="btn btn-primary">
-          {adding ? "Cancel" : "Add a letter"}
-        </button>
+        {!readOnly && (
+          <button onClick={() => setAdding(!adding)} className="btn btn-primary">
+            {adding ? "Cancel" : "Add a letter"}
+          </button>
+        )}
       </div>
 
-      {adding && (
+      {!readOnly && adding && (
         <form
           action={async (fd) => { await createRecommendation(fd); setAdding(false); }}
           className="card"
@@ -124,6 +126,11 @@ export default function RecommendationsView({ letters }: { letters: Recommendati
                     <p className="text-sm" style={{ color: "var(--text-muted)", marginTop: 4 }}>{l.notes}</p>
                   )}
                 </div>
+                {readOnly ? (
+                  <button type="button" onClick={() => deleteRecommendation(l.id)} className="btn btn-ghost flex-shrink-0">
+                    Delete
+                  </button>
+                ) : (
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <select
                     defaultValue={l.status}
@@ -138,9 +145,10 @@ export default function RecommendationsView({ letters }: { letters: Recommendati
                     {editing === l.id ? "Close" : "Edit"}
                   </button>
                 </div>
+                )}
               </div>
 
-              {editing === l.id && (
+              {!readOnly && editing === l.id && (
                 <form
                   action={async (fd) => { await updateRecommendation(l.id, fd); setEditing(null); }}
                   style={{ marginTop: "var(--sp-2)", paddingTop: "var(--sp-2)", borderTop: "1px dashed var(--border-strong)" }}

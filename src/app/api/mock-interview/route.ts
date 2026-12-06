@@ -2,6 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { cleanAiDeep, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { beginAi, refundAi } from "@/lib/billing/aiQuota";
 import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
@@ -59,6 +60,10 @@ ${HUMAN_STYLE_RULES}
 
 Now produce the questions.`;
 
+  const begin = await beginAi(user.id, "mock_interview");
+  if (!begin.ok) return begin.response;
+  const ticket = begin.ticket;
+
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
@@ -66,8 +71,9 @@ Now produce the questions.`;
     let text = result.response.text().trim();
     text = text.replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim();
     const questions = cleanAiDeep(JSON.parse(text));
-    return NextResponse.json({ questions, remaining: limit.remaining });
+    return NextResponse.json({ questions, remaining: limit.remaining, usage: ticket.usage });
   } catch (err) {
+    await refundAi(ticket);
     return serverError("api/mock-interview", err);
   }
 }

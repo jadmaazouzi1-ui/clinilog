@@ -3,6 +3,7 @@ import { cleanAiText, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { beginAi, refundAi } from "@/lib/billing/aiQuota";
 import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { UNTRUSTED_DATA_RULES, fence } from "@/lib/aiGuard";
@@ -80,6 +81,10 @@ Your role:
 
 ${HUMAN_STYLE_RULES}`;
 
+  const begin = await beginAi(user.id, "advisor", messages[messages.length - 1].content.length);
+  if (!begin.ok) return begin.response;
+  const ticket = begin.ticket;
+
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", systemInstruction: systemPrompt });
@@ -96,8 +101,9 @@ ${HUMAN_STYLE_RULES}`;
 
     const chat = model.startChat({ history });
     const result = await chat.sendMessage(fence("student_message", messages[messages.length - 1].content, 2000));
-    return NextResponse.json({ reply: cleanAiText(result.response.text()), remaining: limit.remaining });
+    return NextResponse.json({ reply: cleanAiText(result.response.text()), remaining: limit.remaining, usage: ticket.usage });
   } catch (err) {
+    await refundAi(ticket);
     return serverError("api/advisor", err);
   }
 }

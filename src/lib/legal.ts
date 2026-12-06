@@ -2,16 +2,16 @@
 // makes every signed-in user accept again before continuing (src/proxy.ts
 // sends them to /legal/accept). Use the date the new text takes effect.
 
-export const LEGAL_VERSION = "2026-12-06";
-export const LEGAL_EFFECTIVE = "Dec 6, 2026";
+export const LEGAL_VERSION = "2026-12-07";
+export const LEGAL_EFFECTIVE = "Dec 7, 2026";
 
 /** Shown on /legal/accept when the version changes. Keep it to what changed. */
 export const LEGAL_CHANGES = [
-  "Before text goes to Google's Gemini, we now remove email addresses, phone numbers, record numbers and dates of birth we can recognise.",
-  "We may send error reports to Sentry. They hold no account details, cookies or form contents.",
-  "Limits on AI requests, exports and page views are now also counted per network (IP address).",
-  "The Terms have a placeholder section on paid features, billing and cancellation. Nothing costs money today.",
-];
+  "ClinicLog MD now has a Free plan and a paid Pro plan. The Terms now explain renewal, cancelling, failed payments, price changes and taxes.",
+  "Some features are moving to Pro: the application, interview, letters, fees and gap year trackers, the school match filter, extra PDF exports and higher AI limits. Nothing you saved is deleted, and accounts created before Pro launched keep these features without paying for a while.",
+  "AI features now have a monthly limit per plan.",
+  "Payments are handled by Stripe. The Privacy Policy lists what Stripe receives.",
+]
 
 export const OPERATOR = "Jad Maazouzi";
 export const GOVERNING_LAW = "North Carolina";

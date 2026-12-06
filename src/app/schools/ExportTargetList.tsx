@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import PdfGateNote from "@/components/billing/PdfGateNote";
+import { recordPdfExport } from "@/app/dashboard/export-actions";
+
 import { School } from "@/lib/schools";
 import { rgb } from "@/lib/palette";
 import { PDF_SANS, PDF_SERIF, drawHeaderBand } from "@/lib/pdfBrand";
@@ -23,7 +27,14 @@ export default function ExportTargetList({
   schools: School[];
   userName: string;
 }) {
+  const [gateNote, setGateNote] = useState<{ message: string; upgrade?: boolean } | null>(null);
   async function exportPdf() {
+    const gate = await recordPdfExport("schools");
+    if (!gate.allowed) {
+      setGateNote({ message: gate.error ?? "Export limit reached.", upgrade: gate.upgrade });
+      return;
+    }
+    setGateNote(null);
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF({ unit: "pt", format: "letter" });
     const M = 56;
@@ -95,11 +106,14 @@ export default function ExportTargetList({
   if (schools.length === 0) return null;
 
   return (
-    <button
-      onClick={exportPdf}
-      className="btn btn-secondary"
-    >
-      Export target list ({schools.length})
-    </button>
+    <div>
+      <button
+        onClick={exportPdf}
+        className="btn btn-secondary"
+      >
+        Export target list ({schools.length})
+      </button>
+      <PdfGateNote message={gateNote?.message ?? null} upgrade={gateNote?.upgrade} />
+    </div>
   );
 }

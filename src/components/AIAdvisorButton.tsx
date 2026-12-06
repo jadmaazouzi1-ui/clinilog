@@ -4,6 +4,9 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
 import { formatHours } from "@/lib/types";
+import AiUsageMeter from "@/components/billing/AiUsageMeter";
+import AiLimitNotice from "@/components/billing/AiLimitNotice";
+import { aiLimitFrom, publishAiUsage, type AiErrorPayload } from "@/components/billing/aiUsageEvents";
 
 interface Message {
   role: "user" | "assistant";
@@ -46,6 +49,7 @@ export default function AIAdvisorButton() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [limit, setLimit] = useState<AiErrorPayload | null>(null);
   const [userCtx, setUserCtx] = useState<string>("");
   const [ctxLoaded, setCtxLoaded] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -140,6 +144,13 @@ export default function AIAdvisorButton() {
         setMessages(prev => [...prev, { role: "assistant", content: `Server returned non-JSON (status ${res.status}): ${snippet || "empty body"}` }]);
         return;
       }
+      publishAiUsage(data);
+      const lim = aiLimitFrom(data);
+      if (lim) {
+        setLimit(lim);
+        return;
+      }
+      setLimit(null);
       if (typeof data.remaining === "number") setRemaining(data.remaining);
       if (res.status === 429) setRemaining(0);
       if (data.reply) {
@@ -211,6 +222,7 @@ export default function AIAdvisorButton() {
             <p className="text-xs tnum" style={{ color: "var(--text-muted)" }}>
               {remaining !== null ? `${remaining} of 20 messages left today` : "20 messages a day"}
             </p>
+            {open && <AiUsageMeter />}
             <p className="text-xs" style={{ color: "var(--text-muted)", marginTop: 2 }}>
               Sends your messages and up to 12 of your entries, with the start of each description and reflection, to
               Google&apos;s Gemini. Google may use them to improve its products. Answers can be wrong, and school or
@@ -266,6 +278,7 @@ export default function AIAdvisorButton() {
           className="flex-shrink-0 px-4 py-4"
           style={{ borderTop: "1px solid var(--border)" }}
         >
+          {limit && <div style={{ marginBottom: "var(--sp-15)" }}><AiLimitNotice payload={limit} /></div>}
           <div
             className="flex items-end gap-2 px-3 py-2"
             style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border-strong)", borderRadius: "var(--radius-control)" }}

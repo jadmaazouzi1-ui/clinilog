@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import ThemeSync from "@/components/ThemeSync";
 import ServiceWorker from "@/components/pwa/ServiceWorker";
+import TestModeBanner from "@/components/billing/TestModeBanner";
 import { Newsreader, Public_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
@@ -86,6 +87,7 @@ export default async function RootLayout({
         className="min-h-full flex flex-col"
         style={{ backgroundColor: "var(--background)", color: "var(--text)" }}
       >
+        <TestModeBanner />
         <ThemeSync />
         <ServiceWorker />
         {children}

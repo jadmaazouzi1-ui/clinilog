@@ -23,17 +23,20 @@ test("landing HTML has no cost wording, dashes or user counts", async ({ request
 });
 
 // Other pages a logged-out visitor can open. Same cost wording rule, so the
-// About, Terms and sign-in pages cannot drift back to a price claim. Only
-// the strongest terms are checked here: "free" and "pro" appear legitimately
-// in unrelated sentences on legal pages.
+// About and sign-in pages cannot drift back to a price claim. Only the
+// strongest terms are checked here: "free" and "pro" appear legitimately in
+// unrelated sentences on legal pages. The Terms carry the billing section
+// (section "billing"), so they are checked only for wording that would
+// overpromise; the price itself lives on /pricing.
+const TERMS_ONLY = ["forever", "no cost", "premium", "unlimited"];
 for (const path of ["/about", "/terms", "/privacy", "/auth/login", "/auth/signup"]) {
   test(`${path} makes no price claim`, async ({ request }) => {
     const res = await request.get(path);
     expect(res.ok()).toBeTruthy();
     // Netlify injects an HTML comment advertising its own hosting; visitors never see it.
     const html = (await res.text()).replace(/<!--[\s\S]*?-->/g, "");
-    const hits = ["free", "forever", "no cost", "credit card", "pricing", "premium", "subscription", "unlimited"]
-      .filter((t) => new RegExp(`\\b${t}\\b`, "i").test(html));
+    const terms = path === "/terms" ? TERMS_ONLY : ["free", "forever", "no cost", "credit card", "pricing", "premium", "subscription", "unlimited"];
+    const hits = terms.filter((t) => new RegExp(`\\b${t}\\b`, "i").test(html));
     expect(hits, `price wording on ${path}: ${hits.join(", ")}`).toEqual([]);
   });
 }

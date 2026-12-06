@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/billing/entitlements";
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +17,7 @@ async function requireUser() {
 
 export async function createInterview(formData: FormData) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "interviews")) return;
   const school = sanitizeText(formData.get("school_name"), CAPS.schoolName);
   if (!school) return;
 
@@ -32,6 +34,7 @@ export async function createInterview(formData: FormData) {
 
 export async function updateInterview(id: string, formData: FormData) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "interviews")) return;
   const school = sanitizeText(formData.get("school_name"), CAPS.schoolName);
   if (!school) return;
   await supabase
@@ -51,6 +54,7 @@ export async function updateInterview(id: string, formData: FormData) {
 
 export async function setInterviewStatus(id: string, status: string) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "interviews")) return;
   await supabase
     .from("interviews")
     .update({ status: parseEnum(status, STATUSES, "Scheduled"), updated_at: new Date().toISOString() })
@@ -69,6 +73,7 @@ export async function deleteInterview(id: string) {
 /** Waitlist movement, logged against a waitlisted interview. */
 export async function addWaitlistUpdate(interviewId: string, formData: FormData) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "interviews")) return;
   const note = sanitizeText(formData.get("note"), CAPS.notes);
   if (!note) return;
   await supabase.from("waitlist_updates").insert({

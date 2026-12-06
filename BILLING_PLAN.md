@@ -1,6 +1,6 @@
-# Billing plan (draft for review)
+# Billing plan
 
-Status: Phase 0, nothing built yet. Stripe runs in **test mode only**. Every number below is a placeholder you confirm.
+Status: built and deployed in **Stripe test mode only** (6 Dec 2026). Prices, dates and limits are placeholders you confirm. Until a Stripe test key is set in the hosting environment, billing is off and every account gets Pro features, so nobody is locked out.
 
 ## What exists today (audit, 6 Dec 2026)
 
@@ -148,16 +148,128 @@ Users can read only their own rows in the first two. No client can write any of 
 2. There is no free trial. Founding members get the coupon instead.
 3. The month runs on the UTC calendar month, not the billing period, so Free and Pro reset on the same day. Pro users still get their full 100 from the moment they upgrade.
 4. The existing per-feature daily limits stay as an extra guard.
-5. The 4 current accounts are treated like everyone else; the founding coupon is the thank-you. See question 4.
+5. Accounts created before 7 Dec 2026 get Pro until 1 Mar 2027 (`EARLY_ACCESS` in `plans.ts`).
 6. The `LEGAL_VERSION` bump is how existing users get notice that features are moving to Pro.
 
-## Questions before building
+## Decisions (6 Dec 2026)
 
-1. **Existing data on gated pages.** When someone is on Free, can they still see what they saved in Applications, Interviews, Letters, Fees and Gap year?
-   - Proposed: they can see it read-only and download it. New entries and edits need Pro.
-   - The alternative is to hide the pages entirely, with the data kept and still in the JSON download.
-2. **"Full schools filtering".** Proposed: Free keeps search, state and degree filters, and Pro adds the GPA and MCAT match filters. Is that the line you want?
-3. **PDF export.** The all-entries PDF is the thing students most want for AMCAS. Should all four PDFs be Pro, or should one PDF of hours stay free and Pro add the rest?
-4. **Current users.** Gate the 4 existing accounts on launch day, or give them Pro free until a date you choose?
-5. **The AI Advisor at 5 a month.** Five Advisor messages are used up in one short chat. Keep one shared pool, or give the Advisor its own small free allowance?
-6. **Gemini free tier with paying users.** Google's free tier may use prompts to improve its products, and the Privacy Policy says so. Once people pay, you may want the paid Gemini tier. That would change the AI section of the Privacy Policy, which you asked me not to touch beyond the Stripe row. Leave it as is for now?
+1. **Gated data on Free:** read-only. Entries stay visible and can still be deleted, because the Privacy Policy promises "Edit or delete any entry at any time". Adding and editing need Pro. Everything stays in the JSON download.
+2. **Schools:** Free keeps search, state and degree filters. Pro adds "Matches my numbers".
+3. **PDF export:** the hours PDF stays free. Pro adds the one-entry, school-list and wallet-card PDFs.
+4. **Current users:** Pro until 1 Mar 2027 (placeholder date).
+5. **AI:** one shared pool of 5 a month on Free, 3 a day, 1000 characters of input. Pro: 100 a month, 20 a day, 2000 characters.
+6. **Gemini text in the Privacy Policy:** unchanged for now (open question below).
+
+## Final config (`src/lib/billing/plans.ts`)
+
+| | Free | Pro |
+|---|---|---|
+| Price | $0 | $6 a month or $48 a year (placeholders) |
+| AI generations | 5 a month, 3 a day | 100 a month, 20 a day |
+| AI input | 1000 characters | 2000 characters |
+| Logging hours, dashboard, hours PDF, JSON download | Yes | Yes |
+| Applications, Interviews, Letters, Fee assistance, Gap year | Read-only | Yes |
+| Extra PDFs, "Matches my numbers" | No | Yes |
+
+- Founding coupon: code `FOUNDING`, 50% off for 12 months, 100 uses.
+- `past_due` keeps Pro for 7 days after the period end, then Free. `active` and `trialing` are Pro. Every other status is Free. No data is ever deleted on a downgrade.
+- Global guard: 200 AI generations a day across all users (`AI_GLOBAL_DAILY_MAX`). `AI_ENABLED=false` turns every AI feature off.
+
+## Environment variables
+
+Set in Netlify (and in `.env.local` for local work). Names only, never values, are in `.env.example`.
+
+| Name | Value |
+|---|---|
+| `STRIPE_SECRET_KEY` | A **test** key, `sk_test_...` |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` from the test webhook endpoint |
+| `STRIPE_PRICE_PRO_MONTHLY` | Printed by `npm run stripe:setup` |
+| `STRIPE_PRICE_PRO_ANNUAL` | Printed by `npm run stripe:setup` |
+| `NEXT_PUBLIC_APP_URL` | `https://cliniclogmd.com` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Needed by the webhook and the AI counters. Server only. |
+| `AI_ENABLED` | Optional. `false` turns AI off. |
+| `AI_GLOBAL_DAILY_MAX` | Optional. Default 200. |
+| `ALLOW_LIVE_BILLING` | **Do not set.** Without it exactly equal to `true`, live keys are refused. |
+
+## Stripe CLI (test mode)
+
+```bash
+brew install stripe/stripe-cli/stripe
+```
+
+```bash
+stripe login
+```
+
+```bash
+npm run stripe:setup
+```
+
+```bash
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
+
+Copy the `whsec_...` it prints into `.env.local` as `STRIPE_WEBHOOK_SECRET`, restart `npm run dev`, then in another terminal:
+
+```bash
+stripe trigger checkout.session.completed
+```
+
+```bash
+stripe trigger customer.subscription.updated
+```
+
+```bash
+stripe trigger customer.subscription.deleted
+```
+
+```bash
+stripe trigger invoice.payment_failed
+```
+
+```bash
+stripe trigger invoice.paid
+```
+
+Triggered events use fake customers with no `user_id`, so the app answers 200 and logs `no_user`. That proves signature checks and idempotency. The scenarios below prove the full flow.
+
+## End-to-end scenarios (test mode, your own test account)
+
+1. **Upgrade:** /pricing, Upgrade monthly, card `4242 4242 4242 4242`, any future date, any CVC. Expect: back on Profile with "Pro", trackers editable, meter shows "0 of 100".
+2. **Founding code:** repeat with code `FOUNDING`. Expect 50% off on the Checkout page.
+3. **Card declined at checkout:** Upgrade with `4000 0000 0000 0341`. Expect the payment refused, and the account stays Free.
+3b. **Renewal fails:** subscribe with 4242, then in the Stripe dashboard (test mode) change the customer's default card to `4000 0000 0000 0341` and use a test clock, or "Advance" on the subscription, to reach the renewal. Expect `past_due`, Pro kept, Profile shows the grace end date; after 7 days past the period end, Free.
+4. **Cancel:** Manage billing, cancel. Expect "Pro until <date>", then Free after the period ends, with every entry still there read-only.
+5. **AI limit:** on Free, use 5 generations. The 6th shows the reset date and a link to Pro. A failed Gemini call does not count.
+6. **Replay:** in the dashboard, resend a delivered event. Expect no change.
+7. **Delete account:** Profile, delete. Expect the Stripe test customer removed.
+
+## Before switching to live mode
+
+Do not do any of this until every item is settled. None of it has been done.
+
+1. Attorney review of the Terms billing section, the Privacy Policy Stripe row, and the governing-law clause. Update the Terms "changes to the service" section, which still says the service is not charged for.
+2. Decide prices, refund policy, student discount and the early-access end date.
+3. Activate the Stripe account (business details, bank account) in the Stripe dashboard yourself.
+4. Decide on Stripe Tax and turn it on in Checkout if you use it.
+5. Create the live product, prices, coupon and Customer Portal settings in live mode.
+6. Put the live keys and live price ids **only in Netlify's environment settings**, never in git or `.env.example`, and set `ALLOW_LIVE_BILLING=true` there.
+7. Create the live webhook endpoint `https://cliniclogmd.com/api/stripe/webhook` with the same events, and put its secret in Netlify.
+8. Consider the paid Gemini tier and update the Privacy Policy AI section if you switch.
+9. Make one real small charge on your own card, check the app shows Pro, then refund it yourself in the Stripe dashboard.
+
+## Test results (6 Dec 2026)
+
+- Unit: 19 passed (key guard, entitlements, grace, early access, billing off, webhook idempotency, failed-write retry, stale events, customer lookup).
+- RLS (run as SQL against the project): users read only their own rows; every client write and function call is refused.
+- AI caps (SQL): monthly, daily and global caps refuse correctly; refunds work.
+- 30-parallel atomicity test: written, skipped until `SUPABASE_SERVICE_ROLE_KEY` is in `.env.test.local`.
+- Polish 66, checks 36, tour 16, security 19: all passed against a local production build in test mode.
+- Stripe end-to-end and CLI scenarios: **not run**. They need your Stripe test keys and the Stripe CLI.
+
+## Open questions
+
+1. Prices, refund policy, student discount, Stripe Tax and governing law.
+2. The early-access dates (sign-ups before 7 Dec 2026, Pro until 1 Mar 2027).
+3. While in test mode, anyone can get Pro with a test card. Keep it that way until launch, or hide the Upgrade button?
+4. Gemini free tier once people pay (see Decisions 6).

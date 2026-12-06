@@ -18,7 +18,7 @@ const STATUS_COLOR: Record<string, string> = {
   Submitted: "var(--text)",
 };
 
-export default function ApplicationsView({ apps }: { apps: SchoolApplication[] }) {
+export default function ApplicationsView({ apps, readOnly = false }: { apps: SchoolApplication[]; readOnly?: boolean }) {
   const [editing, setEditing] = useState<string | null>(null);
 
   const applying = apps.filter((a) => a.status === "Applying");
@@ -111,6 +111,11 @@ export default function ApplicationsView({ apps }: { apps: SchoolApplication[] }
                   )}
                 </div>
 
+                {readOnly ? (
+                  <button type="button" onClick={() => removeSchool(a.id)} className="btn btn-ghost flex-shrink-0">
+                    Remove
+                  </button>
+                ) : (
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {SECONDARY_STATUSES.map((s) => (
                     <button
@@ -136,9 +141,10 @@ export default function ApplicationsView({ apps }: { apps: SchoolApplication[] }
                     {editing === a.id ? "Close" : "Edit"}
                   </button>
                 </div>
+                )}
               </div>
 
-              {editing === a.id && (
+              {!readOnly && editing === a.id && (
                 <form
                   action={updateApplication.bind(null, a.id)}
                   style={{ marginTop: "var(--sp-2)", paddingTop: "var(--sp-2)", borderTop: "1px dashed var(--border-strong)" }}

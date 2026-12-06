@@ -52,3 +52,4 @@ next-env.d.ts
 # local build and debug output (was committed, includes source maps)
 tmp/
 !.env.test.local.example
+!.env.example

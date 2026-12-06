@@ -29,9 +29,11 @@ const STATUS_COLOR: Record<string, string> = {
 export default function InterviewsView({
   interviews,
   waitlist,
+  readOnly = false,
 }: {
   interviews: Interview[];
   waitlist: WaitlistUpdate[];
+  readOnly?: boolean;
 }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -69,12 +71,14 @@ export default function InterviewsView({
         <p className="section-title flex items-center gap-2" style={{ margin: 0, border: 0, padding: 0 }}>
           Invites and outcomes
         </p>
-        <button onClick={() => setAdding(!adding)} className="btn btn-primary">
-          {adding ? "Cancel" : "Log an invite"}
-        </button>
+        {!readOnly && (
+          <button onClick={() => setAdding(!adding)} className="btn btn-primary">
+            {adding ? "Cancel" : "Log an invite"}
+          </button>
+        )}
       </div>
 
-      {adding && (
+      {!readOnly && adding && (
         <form
           action={async (fd) => { await createInterview(fd); setAdding(false); }}
           className="card"
@@ -139,6 +143,11 @@ export default function InterviewsView({
                       </p>
                     )}
                   </div>
+                  {readOnly ? (
+                    <button type="button" onClick={() => deleteInterview(iv.id)} className="btn btn-ghost flex-shrink-0">
+                      Delete
+                    </button>
+                  ) : (
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <select
                       defaultValue={iv.status}
@@ -153,6 +162,7 @@ export default function InterviewsView({
                       {editing === iv.id ? "Close" : "Edit"}
                     </button>
                   </div>
+                  )}
                 </div>
 
                 {/* ── Waitlist movement ───────────────────────────────── */}
@@ -177,6 +187,7 @@ export default function InterviewsView({
                         ))}
                       </div>
                     )}
+                    {!readOnly && (
                     <form action={addWaitlistUpdate.bind(null, iv.id)} className="flex items-end gap-2 flex-wrap">
                       <div style={{ width: 150 }}>
                         <label htmlFor={`update-date-input-${iv.id}`} className="label">Date</label>
@@ -188,10 +199,11 @@ export default function InterviewsView({
                       </div>
                       <button type="submit" className="btn btn-secondary">Add</button>
                     </form>
+                    )}
                   </div>
                 )}
 
-                {editing === iv.id && (
+                {!readOnly && editing === iv.id && (
                   <form
                     action={async (fd) => { await updateInterview(iv.id, fd); setEditing(null); }}
                     style={{ marginTop: "var(--sp-2)", paddingTop: "var(--sp-2)", borderTop: "1px dashed var(--border-strong)" }}

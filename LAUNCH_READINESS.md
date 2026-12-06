@@ -107,7 +107,7 @@ No secret was ever committed: git history holds only the Supabase anon key, whic
 |---|---|---|
 | Privacy Policy from the code audit | DONE | Now also discloses redaction before Gemini, Sentry error reports, and the per-IP counters (`src/app/privacy/page.tsx`, `DATA_AUDIT.md` section 8) |
 | Third parties | DONE | Supabase, Netlify, Google Gemini, Resend, Sentry (when enabled). No Stripe and no analytics service exist in the code |
-| Terms billing placeholder | DONE | `/terms#billing`, "Paid features, billing and cancellation", for the Stripe task to fill in |
+| Terms billing section | FILLED, needs attorney review | `/terms#billing`, filled by the Stripe test-mode work; see BILLING_PLAN.md |
 | Version bump and re-acceptance | DONE | `LEGAL_VERSION` 2026-12-06; signed-in users see the four changes on `/legal/accept` at their next visit |
 | Contact email | PARTIAL, owner | The policies point to the Help Center form, which needs an account. People who cannot sign in have no way to reach you |
 | Governing law | PARTIAL, owner | North Carolina, confirmed by you on 21 Nov; please confirm again before launch, with a lawyer |

@@ -1,3 +1,5 @@
+import { getEntitlements } from "@/lib/billing/entitlements";
+import UpgradePanel from "@/components/billing/UpgradePanel";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AppShell from "@/components/AppShell";
@@ -13,6 +15,7 @@ export default async function ApplicationsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth/login");
+  const readOnly = !(await getEntitlements(user.id)).features.applications;
 
   const { data } = await supabase
     .from("school_applications")
@@ -31,7 +34,8 @@ export default async function ApplicationsPage() {
           Secondary essays and running cost for every school you have marked Applying.
         </p>
 
-        <ApplicationsView apps={apps} />
+        {readOnly && <UpgradePanel feature="applications" hasData={apps.some((a) => a.status === "Applying")} />}
+        <ApplicationsView apps={apps} readOnly={readOnly} />
       </main>
     </AppShell>
   );

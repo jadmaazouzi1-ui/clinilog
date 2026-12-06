@@ -2,6 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { cleanAiDeep, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { beginAi, refundAi } from "@/lib/billing/aiQuota";
 import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
@@ -71,6 +72,10 @@ ${HUMAN_STYLE_RULES}
 
 Now produce the outline.`;
 
+  const begin = await beginAi(user.id, "outline");
+  if (!begin.ok) return begin.response;
+  const ticket = begin.ticket;
+
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
@@ -78,8 +83,9 @@ Now produce the outline.`;
     let text = result.response.text().trim();
     text = text.replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim();
     const outline = cleanAiDeep(JSON.parse(text));
-    return NextResponse.json({ outline });
+    return NextResponse.json({ outline, usage: ticket.usage });
   } catch (err) {
+    await refundAi(ticket);
     return serverError("api/outline", err);
   }
 }

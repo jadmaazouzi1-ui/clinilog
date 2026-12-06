@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/billing/entitlements";
 
 // SQL to run in Supabase first:
 //
@@ -78,6 +79,8 @@ export async function saveGapYearData(patch: Partial<Omit<GapYearData, "user_id"
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Unauthorized" };
+  const gated = await requireFeature(user.id, "gapYearPlan");
+  if (gated) return { error: gated };
 
   // Upsert with merged fields
   const { data: existing } = await supabase.from("gap_year_data").select("*").eq("user_id", user.id).maybeSingle();

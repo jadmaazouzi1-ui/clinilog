@@ -1,3 +1,5 @@
+import { getEntitlements } from "@/lib/billing/entitlements";
+import UpgradePanel from "@/components/billing/UpgradePanel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -57,6 +59,7 @@ export default async function FeeTrackerPage() {
     .order("created_at", { ascending: false });
 
   const waiverList = waivers ?? [];
+  const readOnly = !(await getEntitlements(user.id)).features.feeAssistance;
 
   const totalSaved = waiverList
     .filter((w) => w.status === "Approved" && w.amount_saved != null)
@@ -114,7 +117,10 @@ export default async function FeeTrackerPage() {
           ))}
         </div>
 
+        {readOnly && <UpgradePanel feature="feeAssistance" hasData={waiverList.length > 0} />}
+
         {/* Add waiver form */}
+        {!readOnly && (
         <div className="card rounded-2xl p-6 mb-8">
           <h2 className="text-base font-semibold mb-5" style={{ color: "var(--text)" }}>Add waiver</h2>
           <form action={addWaiver} className="space-y-4">
@@ -209,6 +215,7 @@ export default async function FeeTrackerPage() {
             </div>
           </form>
         </div>
+        )}
 
         {/* Waiver list */}
         {waiverList.length === 0 ? (
@@ -265,6 +272,7 @@ export default async function FeeTrackerPage() {
                     {/* Actions */}
                     <div className="flex items-center gap-2 flex-shrink-0">
                       {/* Inline status update */}
+                      {!readOnly && (
                       <form
                         action={async (formData: FormData) => {
                           "use server";
@@ -292,6 +300,7 @@ export default async function FeeTrackerPage() {
                           Update
                         </button>
                       </form>
+                      )}
 
                       {/* Delete */}
                       <form action={deleteWaiver.bind(null, waiver.id)}>

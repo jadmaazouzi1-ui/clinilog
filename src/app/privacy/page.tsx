@@ -168,6 +168,7 @@ export default function PrivacyPage() {
             <tr><td>Netlify</td><td>Hosts the website</td><td>Every request as it passes through: IP address, page, browser type, and the pages and forms you load and send</td></tr>
             <tr><td>Google (Gemini API)</td><td>AI features</td><td>Only what the <a href="#ai">AI features</a> table lists, only when you use one</td></tr>
             <tr><td>Sentry</td><td>Error tracking, when we turn it on</td><td>Error reports as described in What we collect: the error, the page address without query string, and the time. No account or form data.</td></tr>
+            <tr><td>Stripe</td><td>Processes payments and subscriptions for Pro, and runs the billing page where you manage your plan and invoices</td><td>Your email address, an internal account number that links your Stripe customer to your ClinicLog MD account, and the plan you choose. You enter card and billing details directly with Stripe; we never receive your full card number. Stripe also collects device and payment information to prevent fraud, under its own privacy policy.</td></tr>
             <tr><td>Resend</td><td>Sends weekly summary and reminder emails</td><td>Your email address and the email&apos;s content: hours and entry counts, and for reminders, entry titles and dates. Never descriptions or reflections.</td></tr>
           </tbody>
         </table>

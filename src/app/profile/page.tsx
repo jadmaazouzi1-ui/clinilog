@@ -11,6 +11,7 @@ import { LEGAL_VERSION } from "@/lib/legal";
 import HelpButton from "@/components/tour/HelpButton";
 import { ReminderSettings, BreakSettings } from "./ReminderSettings";
 import WalletCard from "@/components/WalletCard";
+import BillingSection from "./BillingSection";
 import { ensureReferralCode, referralCount } from "@/lib/referral";
 import { Experience } from "@/lib/types";
 
@@ -21,9 +22,9 @@ export const metadata = {
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; billing?: string }>;
 }) {
-  const { saved, error: pageError } = await searchParams;
+  const { saved, error: pageError, billing } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -311,6 +312,10 @@ export default async function ProfilePage({
           </form>
         </Settings>
 
+        <Settings id="billing-section" title="Plan and billing" note="Your plan, when it renews or ends, and how much AI help you have used this month.">
+          <BillingSection supabase={supabase} userId={user.id} justUpgraded={billing === "success"} />
+        </Settings>
+
         <Settings title="Emails, reminders and breaks" note="The weekly summary is on until you turn it off. Gap reminders are off unless you turn them on. Breaks pause the gap check." tour="reminders">
           <WeeklySummaryToggle initialOn={!profile?.digest_opt_out} />
           <ReminderSettings initial={notifPrefs ?? null} />
@@ -346,9 +351,9 @@ export default async function ProfilePage({
 }
 
 /** One settings group: what it is on the left, the controls on the right. */
-function Settings({ title, note, tour, children }: { title: string; note?: string; tour?: string; children: React.ReactNode }) {
+function Settings({ id, title, note, tour, children }: { id?: string; title: string; note?: string; tour?: string; children: React.ReactNode }) {
   return (
-    <section className="grid lg:grid-cols-12" style={{ gap: "var(--sp-2) var(--sp-4)", padding: "var(--sp-4) 0", borderTop: "1px solid var(--border-strong)" }} data-tour={tour}>
+    <section id={id} className="grid lg:grid-cols-12" style={{ gap: "var(--sp-2) var(--sp-4)", padding: "var(--sp-4) 0", borderTop: "1px solid var(--border-strong)" }} data-tour={tour}>
       <div className="lg:col-span-4">
         <h2 className="section-title">{title}</h2>
         {note ? <p className="text-sm" style={{ color: "var(--text-muted)" }}>{note}</p> : null}

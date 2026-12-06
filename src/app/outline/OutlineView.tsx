@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import AiUsageMeter from "@/components/billing/AiUsageMeter";
+import AiLimitNotice from "@/components/billing/AiLimitNotice";
+import { aiLimitFrom, publishAiUsage, type AiErrorPayload } from "@/components/billing/aiUsageEvents";
 import { AiDisclosure, Loading } from "@/components/ui";
 
 interface Outline {
@@ -14,14 +17,19 @@ export default function OutlineView({ ready }: { ready: boolean }) {
   const [outline, setOutline] = useState<Outline | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limit, setLimit] = useState<AiErrorPayload | null>(null);
 
   async function generate() {
     setLoading(true);
     setError(null);
+    setLimit(null);
     try {
       const res = await fetch("/api/outline", { method: "POST" });
       const data = await res.json();
-      if (data.outline) setOutline(data.outline);
+      publishAiUsage(data);
+      const lim = aiLimitFrom(data);
+      if (lim) setLimit(lim);
+      else if (data.outline) setOutline(data.outline);
       else setError(data.error ?? `Request failed (${res.status}).`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not reach the outline service.");
@@ -42,6 +50,7 @@ export default function OutlineView({ ready }: { ready: boolean }) {
         </button>
         <span className="meta">10 outlines a day</span>
       </div>
+      <AiUsageMeter />
       <div style={{ marginTop: "calc(var(--sp-3) * -1 + var(--sp-1))", marginBottom: "var(--sp-3)" }}>
         <AiDisclosure what="your archetype and up to 12 entries, with the start of each description and reflection," />
       </div>
@@ -51,6 +60,8 @@ export default function OutlineView({ ready }: { ready: boolean }) {
           <Loading label="Reading your record" />
         </div>
       )}
+
+      {limit && <div style={{ marginBottom: "var(--sp-2)" }}><AiLimitNotice payload={limit} /></div>}
 
       {error && (
         <div

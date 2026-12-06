@@ -2,6 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { cleanAiDeep, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { beginAi, refundAi } from "@/lib/billing/aiQuota";
 import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { ARCHETYPES, ArchetypeAnalysis } from "@/lib/archetypes";
 import { formatHours } from "@/lib/types";
@@ -113,6 +114,10 @@ ${HUMAN_STYLE_RULES}
 
 Now analyze and return the JSON.`;
 
+  const begin = await beginAi(user.id, "archetype");
+  if (!begin.ok) return begin.response;
+  const ticket = begin.ticket;
+
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
@@ -131,6 +136,7 @@ Now analyze and return the JSON.`;
     } catch {
       // Neither the raw output nor the rejected id is echoed back: both are
       // model output, which is untrusted.
+      await refundAi(ticket);
       return NextResponse.json({ error: "The analysis could not be completed. Please regenerate." }, { status: 502 });
     }
 
@@ -144,8 +150,9 @@ Now analyze and return the JSON.`;
       })
       .eq("id", user.id);
 
-    return NextResponse.json({ analysis: parsed });
+    return NextResponse.json({ analysis: parsed, usage: ticket.usage });
   } catch (err) {
+    await refundAi(ticket);
     return serverError("api/archetype", err);
   }
 }

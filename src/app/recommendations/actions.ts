@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/billing/entitlements";
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +27,7 @@ function parseSchools(raw: FormDataEntryValue | null): string[] {
 
 export async function createRecommendation(formData: FormData) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "letters")) return;
   const name = sanitizeText(formData.get("recommender_name"), CAPS.personName);
   if (!name) return;
 
@@ -43,6 +45,7 @@ export async function createRecommendation(formData: FormData) {
 
 export async function updateRecommendation(id: string, formData: FormData) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "letters")) return;
   const name = sanitizeText(formData.get("recommender_name"), CAPS.personName);
   if (!name) return;
   await supabase
@@ -63,6 +66,7 @@ export async function updateRecommendation(id: string, formData: FormData) {
 
 export async function setRecommendationStatus(id: string, status: string) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "letters")) return;
   await supabase
     .from("recommendations")
     .update({ status: parseEnum(status, STATUSES, "Requested"), updated_at: new Date().toISOString() })

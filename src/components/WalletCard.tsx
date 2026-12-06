@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import PdfGateNote from "@/components/billing/PdfGateNote";
+import { recordPdfExport } from "@/app/dashboard/export-actions";
+
 import { Experience, formatHours } from "@/lib/types";
 import { rgb } from "@/lib/palette";
 
@@ -24,7 +28,14 @@ export default function WalletCard({
   experiences: Experience[];
   archetype: string | null;
 }) {
+  const [gateNote, setGateNote] = useState<{ message: string; upgrade?: boolean } | null>(null);
   async function exportCard() {
+    const gate = await recordPdfExport("wallet");
+    if (!gate.allowed) {
+      setGateNote({ message: gate.error ?? "Export limit reached.", upgrade: gate.upgrade });
+      return;
+    }
+    setGateNote(null);
     const { jsPDF } = await import("jspdf");
     const W = 243.36;
     const H = 153.36;
@@ -112,12 +123,15 @@ export default function WalletCard({
   }
 
   return (
-    <button
-      type="button"
-      onClick={exportCard}
-      className="btn btn-secondary"
-    >
-      Download wallet card (PDF)
-    </button>
+    <div>
+      <button
+        type="button"
+        onClick={exportCard}
+        className="btn btn-secondary"
+      >
+        Download wallet card (PDF)
+      </button>
+      <PdfGateNote message={gateNote?.message ?? null} upgrade={gateNote?.upgrade} />
+    </div>
   );
 }

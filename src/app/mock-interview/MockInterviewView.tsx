@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import AiUsageMeter from "@/components/billing/AiUsageMeter";
+import AiLimitNotice from "@/components/billing/AiLimitNotice";
+import { aiLimitFrom, publishAiUsage, type AiErrorPayload } from "@/components/billing/aiUsageEvents";
 import { AiDisclosure, Loading } from "@/components/ui";
 
 interface Q { question: string; why: string }
@@ -40,14 +43,20 @@ export default function MockInterviewView({ ready }: { ready: boolean }) {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limit, setLimit] = useState<AiErrorPayload | null>(null);
 
   async function generate() {
     setLoading(true);
     setError(null);
+    setLimit(null);
     try {
       const res = await fetch("/api/mock-interview", { method: "POST" });
       const data = await res.json();
-      if (data.questions) {
+      publishAiUsage(data);
+      const lim = aiLimitFrom(data);
+      if (lim) {
+        setLimit(lim);
+      } else if (data.questions) {
         setQuestions(data.questions);
         if (typeof data.remaining === "number") setRemaining(data.remaining);
       } else {
@@ -74,6 +83,7 @@ export default function MockInterviewView({ ready }: { ready: boolean }) {
           {remaining === null ? "10 sets a day" : `${remaining} ${remaining === 1 ? "set" : "sets"} left today`}
         </span>
       </div>
+      <AiUsageMeter />
       <div style={{ marginTop: "calc(var(--sp-3) * -1 + var(--sp-1))", marginBottom: "var(--sp-3)" }}>
         <AiDisclosure what="your archetype and up to 12 entries, with the start of each description and reflection," />
       </div>
@@ -83,6 +93,8 @@ export default function MockInterviewView({ ready }: { ready: boolean }) {
           <Loading label="Reading your record" />
         </div>
       )}
+
+      {limit && <div style={{ marginBottom: "var(--sp-2)" }}><AiLimitNotice payload={limit} /></div>}
 
       {error && (
         <div className="card" style={{ padding: "var(--sp-2)", marginBottom: "var(--sp-2)", borderLeft: "2px solid var(--danger)" }}>

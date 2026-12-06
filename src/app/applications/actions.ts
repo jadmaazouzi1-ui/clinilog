@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/billing/entitlements";
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +50,7 @@ export async function removeSchool(id: string) {
 /** Update the secondary-essay fields and budget line for one school. */
 export async function updateApplication(id: string, formData: FormData) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "applications")) return;
 
   await supabase
     .from("school_applications")
@@ -71,6 +73,7 @@ export async function updateApplication(id: string, formData: FormData) {
 /** Quick status cycle from the list view, without opening the editor. */
 export async function setSecondaryStatus(id: string, secondary_status: string) {
   const { supabase, user } = await requireUser();
+  if (await requireFeature(user.id, "applications")) return;
   await supabase
     .from("school_applications")
     .update({

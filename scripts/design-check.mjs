@@ -44,7 +44,7 @@ const BANNED = [
   "unlock", "supercharge", "seamless", "elevate", "empower", "leverage", "journey", "revolutioniz",
   "game-changer", "game changer", "cutting-edge", "cutting edge", "streamline", "fast-paced world",
   "next level", "whether you're", "whether you are", "not just", "delve", "robust", "tapestry",
-  "effortless", "harness", "skyrocket", "next-gen",
+  "effortless", "harness", "skyrocket", "next-gen", "free forever",
 ];
 
 const RETIRED = [

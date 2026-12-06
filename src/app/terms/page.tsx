@@ -142,13 +142,22 @@ export default function TermsPage() {
         </p>
       </Section>
 
+      {/* Attorney review needed for this section. PLACEHOLDERS for the owner to confirm: refund policy, price-change
+          notice period, and whether Stripe Tax is turned on. */}
       <Section id="billing" n={num()} title="Paid features, billing and cancellation">
-        <p>
-          Nothing in ClinicLog MD costs money today, and we do not collect payment details. If we add paid features, this
-          section will set out what they cost, how billing and renewal work, how to cancel and whether refunds are given,
-          before any charge. You will be asked to accept the updated terms first, and features you already use will not
-          move behind a payment without notice.
-        </p>
+        <ul>
+          <li><strong>Plans.</strong> ClinicLog MD has a Free plan and a paid plan called Pro. The <Link href="/pricing">Pricing</Link> page lists what each includes and what Pro costs, in US dollars.</li>
+          <li><strong>Renewal.</strong> Pro is a subscription, billed in advance each month or each year, depending on what you choose. It renews automatically at the end of each period until you cancel. By subscribing, you allow us, through our payment processor, to charge your payment method each period.</li>
+          <li><strong>Cancelling.</strong> You can cancel at any time in Profile, Plan and billing, Manage billing. Cancelling stops future renewals. Pro stays on until the end of the period you already paid for, and then your account moves to Free. Nothing you saved is deleted: on Free you can still read, delete and download it.</li>
+          <li><strong>Refunds.</strong> Our refund policy will be set out here before any real charge is made.</li>
+          <li><strong>Failed payments.</strong> If a renewal payment fails, Pro stays on for 7 days after the period ends while the payment is retried. If it still has not gone through, your account moves to Free until a payment succeeds.</li>
+          <li><strong>Price changes.</strong> We may change the price of Pro. We will tell you at least 30 days before a new price applies to you, and it applies from your next renewal, so you can cancel before then.</li>
+          <li><strong>Taxes.</strong> Prices do not include taxes unless the Pricing page says so. Where the law requires us to collect sales tax or a similar tax, it is added at checkout and shown before you pay.</li>
+          <li><strong>Payment processing.</strong> Payments are handled by Stripe, under Stripe&apos;s own terms. We never see or store your full card number.</li>
+          <li><strong>Discount codes.</strong> A discount code, such as a founding member code, applies only as described when it is offered, cannot be exchanged for cash, and may end when its limit is reached.</li>
+          <li><strong>Test mode.</strong> While the site shows a &ldquo;Test mode&rdquo; notice, no real payments are taken, and a plan bought with a test card may be reset at any time.</li>
+          <li><strong>Moving features to Pro.</strong> Features you already use will not move behind a payment without notice. Accounts created before Pro launched keep Pro features without paying for a period we announce in the app.</li>
+        </ul>
       </Section>
 
       <Section id="termination" n={num()} title="Ending your account">

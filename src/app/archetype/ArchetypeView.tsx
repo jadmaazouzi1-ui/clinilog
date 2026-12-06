@@ -6,6 +6,9 @@ import Link from "next/link";
 import { ARCHETYPES, ArchetypeAnalysis, getArchetype } from "@/lib/archetypes";
 import { formatDate } from "@/lib/format";
 import { AiDisclosure, Loading } from "@/components/ui";
+import AiUsageMeter from "@/components/billing/AiUsageMeter";
+import AiLimitNotice from "@/components/billing/AiLimitNotice";
+import { aiLimitFrom, publishAiUsage, type AiErrorPayload } from "@/components/billing/aiUsageEvents";
 
 interface Props {
   initialAnalysis: ArchetypeAnalysis | null;
@@ -17,6 +20,7 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
   const [analysis, setAnalysis] = useState<ArchetypeAnalysis | null>(initialAnalysis);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limit, setLimit] = useState<AiErrorPayload | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string | null>(initialGeneratedAt);
   const [revealed, setRevealed] = useState(initialAnalysis !== null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -34,6 +38,7 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
   async function runAnalysis() {
     setLoading(true);
     setError(null);
+    setLimit(null);
     try {
       const res = await fetch("/api/archetype", { method: "POST" });
       const raw = await res.text();
@@ -42,7 +47,11 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
         setError(`Server returned non-JSON (status ${res.status}): ${raw.slice(0, 200)}`);
         return;
       }
-      if (data.analysis) {
+      publishAiUsage(data);
+      const lim = aiLimitFrom(data);
+      if (lim) {
+        setLimit(lim);
+      } else if (data.analysis) {
         setAnalysis(data.analysis);
         setGeneratedAt(new Date().toISOString());
         setRevealed(false);
@@ -118,9 +127,11 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
           An AI read of the pattern in your {experienceCount} entries: which of 15 profiles fits best, what your log
           shows, and what to add next.
         </p>
-        <button onClick={runAnalysis} className="btn btn-primary" style={{ marginBottom: "var(--sp-15)" }}>
+        {limit && <div style={{ marginBottom: "var(--sp-2)" }}><AiLimitNotice payload={limit} /></div>}
+        <button onClick={runAnalysis} disabled={loading} className="btn btn-primary" style={{ marginBottom: "var(--sp-15)" }}>
           Generate my archetype
         </button>
+        <AiUsageMeter />
         <AiDisclosure what="your entries, including descriptions and reflections," />
       </div>
     );
@@ -251,6 +262,8 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
               Regenerate
             </button>
           </div>
+          <AiUsageMeter />
+          {limit && <div style={{ marginTop: "var(--sp-15)" }}><AiLimitNotice payload={limit} /></div>}
           <div style={{ marginTop: "var(--sp-15)" }}>
             <AiDisclosure what="your entries, including descriptions and reflections," />
           </div>

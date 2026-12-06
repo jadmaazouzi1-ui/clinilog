@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/billing/entitlements";
 
 /*
   Run the following SQL in your Supabase SQL editor to create the fee_waivers table:
@@ -32,6 +33,7 @@ export async function addWaiver(formData: FormData) {
   if (!user) {
     redirect("/auth/login");
   }
+  if (await requireFeature(user.id, "feeAssistance")) return;
 
   const name = sanitizeText(formData.get("name"), CAPS.generic);
   const amountSaved = parseMoney(formData.get("amount_saved"), 100000);
@@ -61,6 +63,7 @@ export async function updateWaiverStatus(id: string, status: string) {
   if (!user) {
     redirect("/auth/login");
   }
+  if (await requireFeature(user.id, "feeAssistance")) return;
 
   await supabase
     .from("fee_waivers")

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SchoolList from "./SchoolList";
+import { getEntitlements } from "@/lib/billing/entitlements";
 import AppShell from "@/components/AppShell";
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default async function SchoolsPage() {
   for (const a of apps ?? []) statuses[a.school_name] = a.status;
   const clinicalHours = (exps ?? []).reduce((sum, e) => sum + Number(e.hours ?? 0), 0);
   const userName = String(user.user_metadata?.full_name ?? user.email ?? "");
+  const canMatch = (await getEntitlements(user.id)).features.schoolMatchFilters;
 
   return (
     <AppShell userEmail={user.email ?? ""} activePath="/schools">
@@ -42,6 +44,7 @@ export default async function SchoolsPage() {
           statuses={statuses}
           clinicalHours={clinicalHours}
           userName={userName}
+          canMatch={canMatch}
         />
       </main>
     </AppShell>

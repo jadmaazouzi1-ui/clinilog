@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { School, SCHOOLS, ALL_STATES, hasPublishedStats } from "@/lib/schools";
 import SchoolActions from "./SchoolActions";
 import ExportTargetList from "./ExportTargetList";
@@ -21,11 +22,13 @@ export default function SchoolList({
   statuses = {},
   clinicalHours = 0,
   userName = "",
+  canMatch = true,
 }: {
   userEmail: string;
   statuses?: Record<string, "Target" | "Applying">;
   clinicalHours?: number;
   userName?: string;
+  canMatch?: boolean;
 }) {
   const [gpa, setGpa] = useState("");
   const [mcat, setMcat] = useState("");
@@ -132,13 +135,19 @@ export default function SchoolList({
           <option value="">Any state</option>
           {ALL_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <button
-          type="button" onClick={() => setMatchOnly((v) => !v)} disabled={!bothEntered} aria-pressed={matchOnly}
-          title={!bothEntered ? "Enter GPA and MCAT above first" : undefined}
-          className={toggle(matchOnly)}
-        >
-          Matches my numbers
-        </button>
+        {canMatch ? (
+          <button
+            type="button" onClick={() => setMatchOnly((v) => !v)} disabled={!bothEntered} aria-pressed={matchOnly}
+            title={!bothEntered ? "Enter GPA and MCAT above first" : undefined}
+            className={toggle(matchOnly)}
+          >
+            Matches my numbers
+          </button>
+        ) : (
+          <Link href="/pricing" className="btn btn-sm btn-ghost" title="The match filter is part of Pro">
+            Matches my numbers: Pro
+          </Link>
+        )}
         {hasActiveFilters && (
           <button type="button" onClick={clearAll} className="btn btn-sm btn-ghost">Clear filters</button>
         )}

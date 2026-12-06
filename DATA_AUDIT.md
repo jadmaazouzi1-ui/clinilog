@@ -137,3 +137,20 @@ Full name and undergraduate school were removed from every prompt on 21 Nov 2026
 - **Sentry (optional processor):** when `SENTRY_DSN` is set, `src/instrumentation.ts` and `src/lib/errorReport.ts` send server errors: error type, message, stack, route, method, path without query string, time. No headers, cookies, bodies or user ids. Sentry's retention depends on the plan (30 days on the free Developer plan); the policy says "up to 90 days".
 - **More IP-keyed counters** in `auth_rate_limits`: `ai_ip`, `export_ip`, `pageview_ip`, keyed `ip:<address>`, alongside the existing sign-in, sign-up and reset counters. Not deleted with the account.
 - **Health check:** `/api/health` reads no user data.
+
+## 9. Changes on 7 Dec 2026 (legal version 2026-12-07): billing
+
+- New tables (`supabase/migrations/20261206120000_billing.sql`):
+  - `subscriptions`: Stripe customer and subscription ids, status, price, plan, period end and the cancel flag.
+  - `ai_usage`: AI counts per month, per day and per feature.
+  - `ai_global_daily`: one total per day, with no user data.
+  - `processed_stripe_events`: event ids and types only.
+- Who can access them:
+  - Users can read only their own `subscriptions` and `ai_usage` rows.
+  - No client can write any of these tables; only the service role can.
+  - All rows are deleted with the account (`on delete cascade`).
+  - Account deletion also deletes the Stripe customer first, which cancels any subscription.
+- `subscriptions` and `ai_usage` are included in the JSON data export.
+- What Stripe receives: email address, the user id (as metadata) and the chosen plan. Card details go straight to Stripe and never reach ClinicLog MD.
+- Privacy Policy: the sharing table has a new Stripe row.
+- Terms: section `billing` is filled in. The refund policy and the length of price-change notice are placeholders for the owner to confirm.

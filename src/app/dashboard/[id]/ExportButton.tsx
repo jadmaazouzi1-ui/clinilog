@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import PdfGateNote from "@/components/billing/PdfGateNote";
+
 import { Experience, ExperienceType, formatHours } from "@/lib/types";
 import { PDF_HAIRLINE, PDF_LABEL, PDF_MUTED, PDF_SANS, PDF_SERIF, PDF_TEXT, drawHeaderBand } from "@/lib/pdfBrand";
 import { recordPdfExport } from "../export-actions";
@@ -26,12 +29,14 @@ interface ExportButtonProps {
 }
 
 export default function ExportButton({ experience }: ExportButtonProps) {
+  const [gateNote, setGateNote] = useState<{ message: string; upgrade?: boolean } | null>(null);
   const handleExport = async () => {
-    const gate = await recordPdfExport();
+    const gate = await recordPdfExport("entry");
     if (!gate.allowed) {
-      alert(gate.error ?? "Export limit reached.");
+      setGateNote({ message: gate.error ?? "Export limit reached.", upgrade: gate.upgrade });
       return;
     }
+    setGateNote(null);
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF({ unit: "pt", format: "letter" });
 
@@ -129,10 +134,13 @@ export default function ExportButton({ experience }: ExportButtonProps) {
   };
 
   return (
-    <button
-      onClick={handleExport}
-      className="btn btn-secondary">
-      Export PDF
-    </button>
+    <div>
+      <button
+        onClick={handleExport}
+        className="btn btn-secondary">
+        Export PDF
+      </button>
+      <PdfGateNote message={gateNote?.message ?? null} upgrade={gateNote?.upgrade} />
+    </div>
   );
 }
