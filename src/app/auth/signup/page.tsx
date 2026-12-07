@@ -7,10 +7,11 @@ import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { checkAuthRateLimit, clientIpFrom } from "@/lib/rateLimit";
 import { REFERRAL_COOKIE } from "@/lib/referral";
-import { isAllowedSignupEmail } from "@/lib/allowedEmail";
+import { checkSignupEmail } from "@/lib/signupEmail";
+import { authOrigin } from "@/lib/authOrigin";
 
 export const metadata = {
-  description: "Create a ClinicLog MD account with your @wfu.edu email.",
+  description: "Create a ClinicLog MD account to log clinical hours and track your pre-med progress.",
 };
 
 export default async function SignupPage({
@@ -37,12 +38,19 @@ export default async function SignupPage({
       .replace(/[^A-Z2-9]/g, "")
       .slice(0, 12);
     const name = String(formData.get("name") ?? "").trim().slice(0, 100);
-    const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 320);
     const password = String(formData.get("password") ?? "");
 
-    if (!isAllowedSignupEmail(email)) {
-      redirect(`/auth/signup?error=${encodeURIComponent("Sign up with your Wake Forest email address (@wfu.edu).")}`);
+    // Honeypot: a field people never see. Bots that fill every input get the
+    // normal "check your email" page and no account is created.
+    if (String(formData.get("website") ?? "") !== "") {
+      redirect("/auth/verify-email");
     }
+
+    const checked = checkSignupEmail(formData.get("email"));
+    if (!checked.ok) {
+      redirect(`/auth/signup?error=${encodeURIComponent(checked.error)}`);
+    }
+    const email = checked.email;
 
     // Enforced here, not only by the input's minLength, which a client can
     // remove. Supabase applies its own minimum too, set to the same value.
@@ -58,9 +66,11 @@ export default async function SignupPage({
 
     const supabase = await createClient();
 
-    const ip = clientIpFrom(await headers());
+    const headersList = await headers();
+    const ip = clientIpFrom(headersList);
     const limit = await checkAuthRateLimit(supabase, `ip:${ip}`, "signup", 5, 3600);
-    if (!limit.allowed) {
+    const emailLimit = await checkAuthRateLimit(supabase, `email:${email}`, "signup_email", 3, 3600);
+    if (!limit.allowed || !emailLimit.allowed) {
       redirect(`/auth/signup?error=${encodeURIComponent("Too many signup attempts. Please try again later.")}`);
     }
 
@@ -68,6 +78,8 @@ export default async function SignupPage({
       email,
       password,
       options: {
+        // Back to the host the form was on, where the PKCE cookie was set.
+        emailRedirectTo: `${authOrigin(headersList)}/auth/callback?next=/dashboard`,
         data: {
           full_name: name,
           // Copied to profiles.legal_version, with the time, by the
@@ -108,7 +120,7 @@ export default async function SignupPage({
   return (
     <AuthFrame
       title="Create an account"
-      intro="Use your @wfu.edu email. We will send a link to confirm it before you can sign in."
+      intro="For pre-health students at any school. We will send a link to confirm your email before you can sign in."
       footer={<>Already have an account? <Link href="/auth/login" className="link">Sign in</Link></>}
     >
       {pageError && (
@@ -123,7 +135,7 @@ export default async function SignupPage({
           <input id="name" name="name" type="text" required autoComplete="name" className="field" />
         </div>
         <div>
-          <label htmlFor="email" className="label">Wake Forest email</label>
+          <label htmlFor="email" className="label">Email</label>
           <input
             id="email"
             name="email"
@@ -131,10 +143,12 @@ export default async function SignupPage({
             required
             autoComplete="email"
             className="field"
-            placeholder="you@wfu.edu"
-            pattern=".+@[Ww][Ff][Uu]\.[Ee][Dd][Uu]"
-            title="Use your @wfu.edu email address"
+            placeholder="you@example.com"
           />
+        </div>
+        <div className="hp-field" aria-hidden="true">
+          <label htmlFor="website">Leave this empty</label>
+          <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
         </div>
         <div>
           <label htmlFor="password" className="label">Password</label>

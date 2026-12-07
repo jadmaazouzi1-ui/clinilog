@@ -27,7 +27,7 @@ const text = Public_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.cliniclogmd.com"),
   title: "ClinicLog MD",
-  description: "Log clinical hours for AMCAS and compare medical schools with your numbers. Built for Wake Forest pre-med students.",
+  description: "Log clinical hours, track your pre-med progress, and organize your application. For pre-health students at any school.",
   // Every tab, shared link and installed icon reads "ClinicLog MD" and nothing
   // else, so pages set no title of their own and there is no title template.
   openGraph: { title: "ClinicLog MD", siteName: "ClinicLog MD", type: "website" },

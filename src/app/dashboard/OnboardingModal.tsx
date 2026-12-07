@@ -9,9 +9,9 @@ import { ARCHETYPES } from "@/lib/archetypes";
 
 // Preview rows come from the real school data so they always match Schools.
 const SAMPLE_SCHOOLS = [
-  "Wake Forest University School of Medicine",
-  "UNC School of Medicine",
-  "East Carolina Brody School of Medicine",
+  "University of Michigan Medical School",
+  "Ohio State University College of Medicine",
+  "University of Washington School of Medicine",
 ]
   .map((name) => SCHOOLS.find((s) => s.name === name))
   .filter((s): s is (typeof SCHOOLS)[number] => !!s)

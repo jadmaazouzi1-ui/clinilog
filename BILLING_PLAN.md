@@ -4,7 +4,7 @@ Status: built and deployed in **Stripe test mode only** (6 Dec 2026). Prices, da
 
 ## What exists today (audit, 6 Dec 2026)
 
-- **Users:** 4 accounts. Sign-up is limited to @wfu.edu. Everything is free.
+- **Users:** 4 accounts. Sign-up was limited to @wfu.edu at the time; it is open to any school since 6 Dec 2026. Everything is free.
 - **AI features:** there are four, all on Gemini `gemini-2.5-flash`, free tier. There is no feature called "Narrative". The closest are the Statement outline and the "statement angle" inside Archetype.
 
   | Feature | Route | Gemini calls per use | Current limit |

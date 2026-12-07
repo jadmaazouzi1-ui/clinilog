@@ -793,3 +793,12 @@ ul.legal-prose { list-style: disc; padding-left: 1.25rem; margin-bottom: var(--s
 .pricing-faq dd { color: var(--text-muted); margin: 2px 0 0; }
 .usage-bar { height: 6px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: var(--sp-1); max-width: 360px; }
 .usage-bar > span { display: block; height: 100%; background: var(--action); }
+
+/* Sign-up honeypot: off screen for people and screen readers, still in the DOM for bots. */
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

@@ -11,6 +11,7 @@ export const LEGAL_CHANGES = [
   "Some features are moving to Pro: the application, interview, letters, fees and gap year trackers, the school match filter, extra PDF exports and higher AI limits. Nothing you saved is deleted, and accounts created before Pro launched keep these features without paying for a while.",
   "AI features now have a monthly limit per plan.",
   "Payments are handled by Stripe. The Privacy Policy lists what Stripe receives.",
+  "ClinicLog MD is now open to pre-health students at any school. A Wake Forest email is no longer needed to sign up.",
 ]
 
 export const OPERATOR = "Jad Maazouzi";

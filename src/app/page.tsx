@@ -76,7 +76,7 @@ export default async function HomePage() {
             </p>
             <div className="lp-cta">
               <Link href="/auth/signup" className="btn btn-primary lp-btn-lg">Create an account</Link>
-              <p className="lp-cta-note">Sign up with your @wfu.edu email.</p>
+              <p className="lp-cta-note">For pre-health students at any school.</p>
             </div>
           </section>
 

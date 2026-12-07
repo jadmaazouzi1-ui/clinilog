@@ -147,14 +147,27 @@ test("11. login and reset do not reveal whether an email is registered", async (
   expect(msg).not.toMatch(/not found|no user|does not exist|not registered/i);
 });
 
-test("12. sign-up refuses non-@wfu.edu emails, even straight to Supabase", async () => {
-  test.skip(!SUPABASE_URL || !ANON_KEY, "needs NEXT_PUBLIC_SUPABASE_* in .env.local");
-  // Refused by a trigger before the row exists, so no account or email is created.
-  const { data, error } = await anonClient().auth.signUp({
-    email: `probe-${Date.now()}@example.com`, password: "Correct-Horse-Battery-9",
-  });
-  expect(error).not.toBeNull();
-  expect(data.user).toBeNull();
+test("12. sign-up is open to any school but refuses throwaway inboxes, before anything reaches Supabase", async ({ page }) => {
+  for (const path of ["/", "/auth/login", "/auth/signup"]) {
+    await page.goto(path);
+    await expect(page.locator("body"), path).not.toContainText(/@wfu|wfu\.edu|wake forest email|school email|\.edu address/i);
+  }
+  const email = page.locator("input[name='email']");
+  await expect(email).toHaveAttribute("placeholder", "you@example.com");
+  expect(await email.getAttribute("pattern")).toBeNull();
+  // The honeypot is in the form but hidden from people.
+  const trap = await page.locator("input[name='website']").boundingBox();
+  expect(trap && trap.x + trap.width).toBeLessThan(0);
+  await expect(page.locator("input[name='website']")).toHaveAttribute("tabindex", "-1");
+
+  // Refused by the server action before signUp is called, so no account or email is created.
+  await page.locator("input[name='name']").fill("Probe");
+  await email.fill(`probe-${Date.now()}@mailinator.com`);
+  await page.locator("input[name='password']").fill("Correct-Horse-Battery-9");
+  await page.locator("input[name='agree']").check();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL(/\/auth\/signup\?error=/);
+  await expect(page.getByText("Temporary inbox addresses can't be used")).toBeVisible();
 });
 
 test("13. health endpoint reports the database and leaks nothing", async ({ request }) => {

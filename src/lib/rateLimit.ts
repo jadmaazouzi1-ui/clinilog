@@ -59,7 +59,9 @@ export async function checkUserRateLimit(
 // anonymous story submission).
 export type AuthLimitAction =
   | "signup"
+  | "signup_email"
   | "login"
+  | "login_email"
   | "forgot_password"
   | "forgot_password_ip"
   | "story_submit"
@@ -125,7 +127,7 @@ export function clientIpFrom(headersList: Headers): string {
 
 // Per-IP ceilings on top of the per-user quotas, so one network cannot burn
 // through the AI or export budget with many accounts. Set well above what a
-// shared campus network would reach in normal use.
+// shared school or office network would reach in normal use.
 const IP_LIMITS = {
   ai: { action: "ai_ip", max: 150, window: 86400 },
   export: { action: "export_ip", max: 40, window: 86400 },

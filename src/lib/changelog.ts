@@ -10,6 +10,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-06",
+    title: "Open to every school",
+    body: "Anyone with a working email address can now create an account, at any school. You confirm the address once before signing in. Existing accounts and everything in them are unchanged.",
+    tags: ["Accounts"],
+  },
+  {
     date: "2026-11-18",
     title: "A plainer design",
     body: "The medical chart styling is gone. Headings use one serif and everything else one sans, form labels are written out in full, and gold now marks only things you can click. Dates read Nov 12, 2026 and hours read 212 hrs on every page. The home page shows the real app, with sample data, and every browser tab now reads ClinicLog MD.",

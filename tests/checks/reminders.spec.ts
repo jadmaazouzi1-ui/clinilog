@@ -97,7 +97,7 @@ test.describe("the email", () => {
 function candidate(p: Partial<CandidateUser> = {}): CandidateUser {
   return {
     userId: p.userId ?? "00000000-0000-0000-0000-00000000000a",
-    email: "a@wfu.edu",
+    email: "a@example.com",
     emailConfirmed: true,
     prefs: ON,
     graduationYear: AVA.graduationYear,
@@ -159,8 +159,8 @@ test.describe("the daily job", () => {
   });
 
   test("a Resend error for one user does not stop the run, and batches cover everyone", async () => {
-    const users = Array.from({ length: 7 }, (_, i) => candidate({ userId: `u${i}`, email: `u${i}@wfu.edu` }));
-    const { deps, sent, rows } = fakes(users, new Set(["u2@wfu.edu"]));
+    const users = Array.from({ length: 7 }, (_, i) => candidate({ userId: `u${i}`, email: `u${i}@example.com` }));
+    const { deps, sent, rows } = fakes(users, new Set(["u2@example.com"]));
     const r = await runReminderJob(deps, NOW, 3);
     expect(r.checked).toBe(7);
     expect(r.sent).toBe(6);

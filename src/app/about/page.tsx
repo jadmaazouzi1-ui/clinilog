@@ -11,7 +11,7 @@ const DOES = [
 
 const DOES_NOT = [
   "It does not predict or promise admission anywhere.",
-  "It is not run, sponsored or endorsed by Wake Forest University, and it does not share your entries with the university.",
+  "It is not run, sponsored or endorsed by any university, and it does not share your entries with your school.",
   "It has no ads and does not sell data.",
 ];
 
@@ -28,7 +28,7 @@ export default function AboutPage() {
         </div>
         <div className="lg:col-span-8 legal-prose">
           <p className="text-lg" style={{ color: "var(--text)" }}>
-            ClinicLog MD is a tool for pre-med students at Wake Forest. A pre-med student builds and runs it. Sign-up needs a @wfu.edu email.
+            ClinicLog MD is a tool for pre-health students at any school. It was built by a first-generation pre-med student at Wake Forest, who still runs it. Anyone with a working email address can create an account.
           </p>
 
           <h2>What it does</h2>

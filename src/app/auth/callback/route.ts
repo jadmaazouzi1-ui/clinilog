@@ -25,5 +25,7 @@ export async function GET(request: Request) {
     }
   }
 
-  return redirectTo(`/auth/login?error=${encodeURIComponent("Could not authenticate. Please try again.")}`);
+  // A confirmation link opened in another browser or device still confirms the
+  // email; only the automatic sign-in fails, because the PKCE cookie is not there.
+  return redirectTo(`/auth/login?error=${encodeURIComponent("That link could not sign you in on this browser. If you just confirmed your email, it is confirmed: sign in below.")}`);
 }

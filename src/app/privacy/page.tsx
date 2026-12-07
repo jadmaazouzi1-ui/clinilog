@@ -67,7 +67,7 @@ export default function PrivacyPage() {
       <Section id="collect" n={num()} title="What we collect">
         <h3>What you give us</h3>
         <ul>
-          <li><strong>Account:</strong> your email address (it must be an @wfu.edu address), your password and your name. Your password is stored only as a scrambled hash by our sign-in provider. We never see it.</li>
+          <li><strong>Account:</strong> your email address, your password and your name. Your password is stored only as a scrambled hash by our sign-in provider. We never see it.</li>
           <li><strong>Profile:</strong> undergraduate school, graduation year, intended specialty, AMCAS target date, committee letter status and notes, and your theme choice.</li>
           <li><strong>Experiences:</strong> title, organization, category, dates, hours, description and reflection for each entry.</li>
           <li><strong>Application tracking:</strong> your school list, secondary prompts and notes, deadlines and fees, interviews and waitlist updates, letters of recommendation (including your recommenders&apos; names), fee waivers, gap-year plans, post-bacc courses and grades, and breaks.</li>
@@ -103,8 +103,8 @@ export default function PrivacyPage() {
         </ul>
         <p>
           <strong>We do not sell your data.</strong> We do not rent or trade it, use it for advertising or share it for
-          ads on other sites. We do not share your entries with Wake Forest, its advisors, its health professions
-          committee or any school. Anything you want them to see, you share yourself.
+          ads on other sites. We do not share your entries with your school, its advisors, its health professions
+          committee or any other school. Anything you want them to see, you share yourself.
         </p>
       </Section>
 

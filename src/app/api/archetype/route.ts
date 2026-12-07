@@ -36,6 +36,10 @@ export async function POST(req: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  // Belt and braces: Supabase gives unconfirmed accounts no session, but AI
+  // calls cost money, so an unverified email is refused here as well.
+  if (!user.email_confirmed_at) return NextResponse.json({ error: "Confirm your email address to use AI features." }, { status: 403 });
+
   const limit = await checkUserRateLimit(supabase, "archetype");
   if (!limit.allowed) {
     return tooManyRequests("Daily archetype limit reached (3/day). Come back tomorrow.", secondsUntilUtcMidnight());

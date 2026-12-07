@@ -44,7 +44,7 @@ export default function TermsPage() {
       sections={SECTIONS}
       summary={
         <ul>
-          <li>You must be 18 or older, with your own @wfu.edu account.</li>
+          <li>You must be 18 or older, with your own account.</li>
           <li>ClinicLog MD is a planning tool. It is not admissions advice and cannot promise you a spot anywhere.</li>
           <li>What you log is yours. You are responsible for making sure it is true. We do not check your hours.</li>
           <li>Never enter patient information. AI answers can be wrong.</li>
@@ -63,7 +63,7 @@ export default function TermsPage() {
       <Section id="eligibility" n={num()} title="Who can use ClinicLog MD">
         <ul>
           <li>You must be 18 or older.</li>
-          <li>You need an @wfu.edu email address to create an account.</li>
+          <li>ClinicLog MD is for pre-health students at any school. You need a working email address that you can confirm.</li>
           <li>One account per person. Do not share your account or let anyone else use it.</li>
           <li>Keep your password safe. You are responsible for what happens under your account. Tell us if you think someone else has used it.</li>
         </ul>

@@ -26,7 +26,7 @@ export const AVA = {
     entry({ title: "ED scribe", organization: "Atrium Health", type: "clinical_work", hours: 60, start_date: "2026-01-10", end_date: "2026-09-30" }),
     entry({ title: "Clinic volunteer", organization: "Atrium Health", type: "clinical_work", hours: 20, start_date: "2026-02-01", end_date: "2026-10-15" }),
     entry({ title: "Hospice visits", organization: "Trellis", type: "clinical_work", hours: 10, start_date: "2026-03-01", end_date: "2026-05-01" }),
-    entry({ title: "Lab assistant", organization: "WFU Biology", type: "research", hours: 15, start_date: "2026-01-20", end_date: null, updated_at: "2026-05-20", hasDescription: false }),
+    entry({ title: "Lab assistant", organization: "University Biology Lab", type: "research", hours: 15, start_date: "2026-01-20", end_date: null, updated_at: "2026-05-20", hasDescription: false }),
     entry({ title: "Food bank", organization: "Second Harvest", type: "volunteer", hours: 30, start_date: "2025-09-01", end_date: "2026-04-01", hasDescription: false }),
     entry({ title: "Tutoring", organization: "Campus Kitchen", type: "volunteer", hours: 25, start_date: "2025-09-01", end_date: "2026-04-01", hasDescription: false }),
   ],
@@ -48,7 +48,7 @@ export const CARA = {
   entries: [
     entry({ title: "CNA shifts", organization: "Brookdale", type: "clinical_work", hours: 140, start_date: "2025-06-01", end_date: "2026-06-01" }),
     entry({ title: "Cardiology shadowing", organization: "Novant", type: "shadowing", hours: 30, start_date: "2026-03-02", end_date: "2026-03-02" }),
-    entry({ title: "Research poster", organization: "WFU Chemistry", type: "research", hours: 40, start_date: "2026-05-01", end_date: "2026-04-01" }),
+    entry({ title: "Research poster", organization: "University Chemistry Dept", type: "research", hours: 40, start_date: "2026-05-01", end_date: "2026-04-01" }),
     entry({ title: "Habitat build", organization: "Habitat", type: "volunteer", hours: 45, start_date: "2026-02-01", end_date: "2026-05-01" }),
     entry({ title: "Club president", organization: "AMSA", type: "other", hours: 20, start_date: "2025-09-01", end_date: "2026-05-01" }),
   ],

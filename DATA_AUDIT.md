@@ -7,7 +7,7 @@ What ClinicLog MD actually collects, where it goes, and how long it stays. Writt
 ### Account and identity
 | Data | Where | Notes |
 |---|---|---|
-| Email address, password (hashed by Supabase Auth), email confirmation time, sign-in times | Supabase Auth (`auth.users`) | Sign-up limited to @wfu.edu (`supabase/migrations/20261028030000_wfu_only_signup.sql`). Email and password only; no social sign-in. |
+| Email address, password (hashed by Supabase Auth), email confirmation time, sign-in times | Supabase Auth (`auth.users`) | Sign-up open to any address since 6 Dec 2026 (the @wfu.edu trigger was dropped by `supabase/migrations/20261206180000_open_signup.sql`); disposable inbox domains refused in the app. Email and password only; no social sign-in. |
 | Full name | `auth.users.user_metadata.full_name` (sign-up form) and `profiles.full_name` | `src/app/auth/signup/page.tsx` |
 | Undergraduate school, graduation year, intended specialty, AMCAS target date, theme preference, onboarding status | `profiles` | `src/app/profile/page.tsx` |
 | Committee letter status and notes | `profiles` | |
@@ -105,7 +105,7 @@ Full name and undergraduate school were removed from every prompt on 21 Nov 2026
 - HTTPS with HSTS (`max-age=63072000`), a nonce-based Content Security Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` (`src/proxy.ts`, `next.config.ts`, checked in `tests/security/public.spec.ts`).
 - Same-origin checks on state-changing API routes (`src/lib/http.ts`).
 - Rate limits on sign-in, password reset, AI features and exports (`src/lib/rateLimit.ts`, `auth_rate_limits`, `user_rate_limits`).
-- Sign-up limited to @wfu.edu, enforced in the database.
+- Sign-up open to any confirmed email address. Disposable inbox domains are refused; sign-up, sign-in and password reset are rate limited per IP and per email.
 - The AI routes treat logged text as untrusted data inside fenced blocks (`src/lib/aiGuard.ts`).
 - Server secrets (service role key, Gemini key, Resend key) stay on the server; a test checks the client bundle (`tests/security/public.spec.ts`).
 

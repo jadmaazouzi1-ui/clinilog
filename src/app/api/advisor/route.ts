@@ -36,6 +36,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Belt and braces: Supabase gives unconfirmed accounts no session, but AI
+  // calls cost money, so an unverified email is refused here as well.
+  if (!user.email_confirmed_at) return NextResponse.json({ error: "Confirm your email address to use AI features." }, { status: 403 });
+
   let parsed: z.infer<typeof Body>;
   try {
     parsed = await readJson(req, Body, 65536);

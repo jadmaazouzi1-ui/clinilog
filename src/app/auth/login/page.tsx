@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { checkAuthRateLimit, clientIpFrom } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/site";
+import { normalizeEmail } from "@/lib/signupEmail";
 
 export const metadata = {
   description: "Sign in to ClinicLog MD.",
@@ -28,13 +29,16 @@ export default async function LoginPage({
 
   async function login(formData: FormData) {
     "use server";
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
+    const email = normalizeEmail(formData.get("email"));
+    const password = String(formData.get("password") ?? "");
     const supabase = await createClient();
 
+    // Per IP and per email. The per-email ceiling is generous so that someone
+    // guessing at another person's account cannot lock its owner out for long.
     const ip = clientIpFrom(await headers());
     const limit = await checkAuthRateLimit(supabase, `ip:${ip}`, "login", 10, 3600);
-    if (!limit.allowed) {
+    const emailLimit = email ? await checkAuthRateLimit(supabase, `email:${email}`, "login_email", 20, 3600) : { allowed: true };
+    if (!limit.allowed || !emailLimit.allowed) {
       redirect(`/auth/login?error=${encodeURIComponent("Too many login attempts. Please try again in an hour.")}`);
     }
 
@@ -48,7 +52,7 @@ export default async function LoginPage({
 
   async function forgotPassword(formData: FormData) {
     "use server";
-    const email = ((formData.get("email") as string) || "").trim().toLowerCase().slice(0, 320);
+    const email = normalizeEmail(formData.get("email"));
     const supabase = await createClient();
 
     // Limited per IP as well as per email: the per-email limit alone let one
@@ -100,7 +104,7 @@ export default async function LoginPage({
         <form action={forgotPassword} style={{ display: "grid", gap: "var(--sp-3)" }}>
           <div>
             <label htmlFor="email" className="label">Email</label>
-            <input id="email" name="email" type="email" required autoComplete="email" className="field" placeholder="you@wfu.edu" />
+            <input id="email" name="email" type="email" required autoComplete="email" className="field" placeholder="you@example.com" />
           </div>
           <button type="submit" className="btn btn-primary btn-block">Email me a reset link</button>
         </form>
@@ -117,7 +121,7 @@ export default async function LoginPage({
       <form action={login} style={{ display: "grid", gap: "var(--sp-3)" }}>
         <div>
           <label htmlFor="email" className="label">Email</label>
-          <input id="email" name="email" type="email" required autoComplete="email" className="field" placeholder="you@wfu.edu" />
+          <input id="email" name="email" type="email" required autoComplete="email" className="field" placeholder="you@example.com" />
         </div>
         <div>
           <div className="flex items-baseline justify-between gap-3">
