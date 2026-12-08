@@ -1,7 +1,7 @@
 // Gap reminder: whether to send, and what to say. Pure functions; the cron
 // route supplies the data and does the I/O.
 
-import { EMAIL_STYLE, button, emailShell, esc, para } from "../emailBrand";
+import { EMAIL_STYLE, button, emailShell, esc, para, supportLine } from "../emailBrand";
 import { PALETTE } from "../palette";
 import { breakDaysBetween, formatDay, inBreak, type CheckBreak, type Finding } from "./index";
 
@@ -117,6 +117,7 @@ export function buildReminderEmail(i: ReminderEmailInput): { subject: string; te
     i.manageUrl,
     `Unsubscribe from reminders: ${i.unsubscribeUrl}`,
     "",
+    supportLine(),
     "ClinicLog MD, cliniclogmd.com",
   ].join("\n");
 

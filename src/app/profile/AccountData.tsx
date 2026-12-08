@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { DATA_REQUEST_PATH } from "@/lib/config/contact";
 
 /** Export My Data and Delete My Account. */
 export default function AccountData() {
@@ -50,7 +52,7 @@ export default function AccountData() {
         Permanently deletes your account, every entry and tracker, your feedback and your page view
         history, right away. This cannot be undone, so export your data first if you want a copy.
         Database backups can hold a copy for a limited time after that. A first-generation story you
-        submitted is not linked to your account, so ask through the Help Center to remove it.
+        submitted is not linked to your account, so send a data request to remove it.
       </p>
       <label htmlFor="delete-confirm" className="label">Type DELETE to confirm</label>
       <div className="flex items-end gap-2 flex-wrap">
@@ -82,6 +84,13 @@ export default function AccountData() {
       {error && (
         <p className="text-sm" style={{ color: "var(--danger)", marginTop: "var(--sp-1)" }}>{error}</p>
       )}
+      <hr className="rule" />
+
+      <h3 className="text-base" style={{ marginBottom: "var(--sp-1)" }}>Other data requests</h3>
+      <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+        For access, export or deletion requests the buttons above do not cover, or a question about your data,{" "}
+        <Link href={DATA_REQUEST_PATH} className="link">send a data request</Link>.
+      </p>
     </>
   );
 }

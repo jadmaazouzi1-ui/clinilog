@@ -1,5 +1,6 @@
 "use client";
 
+import { SUPPORT_EMAIL, supportMailto } from "@/lib/config/contact";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -189,7 +190,11 @@ export default function HelpCenter() {
             <Link href="/privacy" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Privacy</Link>
             <Link href="/terms" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Terms</Link>
             <Link href="/changelog" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Changelog</Link>
+            <Link href="/contact" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Contact support</Link>
           </div>
+          <p className="text-xs" style={{ color: "var(--text-muted)", marginTop: "var(--sp-1)" }}>
+            Or email <a href={supportMailto({ subject: "ClinicLog MD support" })} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>{SUPPORT_EMAIL}</a>.
+          </p>
         </div>
       </div>
     </>,

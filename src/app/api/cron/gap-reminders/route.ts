@@ -4,6 +4,7 @@ import { runReminderJob, type CandidateUser } from "@/lib/checks/job";
 import { REMINDER_KIND, type LogRow, type ReminderPrefs } from "@/lib/checks/reminder";
 import { unsubscribeUrl } from "@/lib/unsubscribe";
 import { SITE_URL } from "@/lib/site";
+import { sendEmail } from "@/lib/email/resend";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -90,12 +91,8 @@ export async function GET(request: Request) {
         await admin.from("notification_log").update({ status, sent_at: new Date().toISOString() }).eq("user_id", userId).eq("kind", kind).eq("send_day", day);
       },
       async send(to, email) {
-        const res = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: "ClinicLog MD <reminders@cliniclogmd.com>", to, subject: email.subject, text: email.text, html: email.html, headers: email.headers }),
-        });
-        if (!res.ok) throw new Error(`Resend ${res.status}`);
+        const r = await sendEmail({ to, subject: email.subject, text: email.text, html: email.html, headers: email.headers });
+        if (!r.ok) throw new Error(`Resend ${r.status}`);
       },
       urls(userId) {
         return {

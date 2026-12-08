@@ -24,7 +24,7 @@ export default function PublicPage({ children }: { children: React.ReactNode }) 
       <footer style={{ borderTop: "1px solid var(--border)" }}>
         <div className="flex flex-wrap items-center justify-end gap-3 text-xs" style={{ maxWidth: 1120, margin: "0 auto", padding: "var(--sp-3)", color: "var(--text-muted)" }}>
           <nav aria-label="Footer" className="flex flex-wrap gap-4">
-            {[["About", "/about"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Changelog", "/changelog"], ["Data sources", "/data-sources"]].map(([label, href]) => (
+            {[["About", "/about"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Changelog", "/changelog"], ["Data sources", "/data-sources"], ["Contact", "/contact"]].map(([label, href]) => (
               <Link key={href} href={href} className="inline-flex items-center" style={{ minHeight: 44, color: "var(--text-muted)" }}>{label}</Link>
             ))}
           </nav>

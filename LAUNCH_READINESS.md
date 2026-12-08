@@ -43,7 +43,7 @@ Status of every item in the launch brief. DONE means built and verified, PARTIAL
 |---|---|---|
 | Privacy Policy from a code audit | DONE | `src/app/privacy/page.tsx`, `DATA_AUDIT.md` |
 | Terms | DONE, one gap | `src/app/terms/page.tsx`; no billing and cancellation placeholder |
-| Contact email | PARTIAL | Owner chose the Help Center form; no email address exists |
+| Contact email | DONE (7 Dec 2026) | Public `/contact` form and `SUPPORT_EMAIL` (`cliniclogmd@gmail.com`, later `support@cliniclogmd.com`); see EMAIL_SETUP.md |
 | Summary boxes, attorney comment | DONE | Both pages |
 | Patient information section and field notes | DONE | `/privacy#patients`, `src/app/dashboard/ExperienceForm.tsx`, `OnboardingModal.tsx` |
 | Acceptance at sign-up, stored version and time, re-acceptance | DONE | `supabase/migrations/20261121120000_legal_acceptance.sql`, `src/app/legal/accept/page.tsx`, `src/proxy.ts` |
@@ -109,7 +109,7 @@ No secret was ever committed: git history holds only the Supabase anon key, whic
 | Third parties | DONE | Supabase, Netlify, Google Gemini, Resend, Sentry (when enabled). No Stripe and no analytics service exist in the code |
 | Terms billing section | FILLED, needs attorney review | `/terms#billing`, filled by the Stripe test-mode work; see BILLING_PLAN.md |
 | Version bump and re-acceptance | DONE | `LEGAL_VERSION` 2026-12-06; signed-in users see the four changes on `/legal/accept` at their next visit |
-| Contact email | PARTIAL, owner | The policies point to the Help Center form, which needs an account. People who cannot sign in have no way to reach you |
+| Contact email | DONE, owner to finish DNS | Policies list `SUPPORT_EMAIL` and `/contact`, no account needed. Forwarding and Resend domain steps are in EMAIL_SETUP.md |
 | Governing law | PARTIAL, owner | North Carolina, confirmed by you on 21 Nov; please confirm again before launch, with a lawyer |
 | Minimum age | DONE | 18 and older (also required by Google's Gemini terms) |
 | Data sources | DONE, 2 UNKNOWN | `SOURCES_AUDIT.md`: the hour benchmarks (100, 40, 20, 40, 150) and the AMCAS 700-character note have no recorded source |
@@ -155,7 +155,7 @@ No secret was ever committed: git history holds only the Supabase anon key, whic
 | Sentry | PARTIAL: code is ready; set `SENTRY_DSN` in Netlify to turn it on. Browser-side errors are not reported |
 | UptimeRobot | MISSING: create the monitor on `/api/health` as described above |
 | Site URL and redirect URLs | PARTIAL: confirm in Supabase as listed in 2f |
-| Contact email | PARTIAL: Help Center only, which needs an account |
+| Contact email | DONE: `/contact` and `SUPPORT_EMAIL`, no account needed |
 | Governing law | PARTIAL: North Carolina, confirm with a lawyer |
 | Data sources marked unknown | PARTIAL: the hour benchmarks and the 700-character note on `/data-sources` |
 

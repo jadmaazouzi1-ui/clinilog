@@ -6,6 +6,7 @@
 import Link from "next/link";
 import LegalPage, { Section } from "@/components/LegalPage";
 import { LEGAL_EFFECTIVE, LEGAL_VERSION, OPERATOR } from "@/lib/legal";
+import { CONTACT_PATH, DATA_REQUEST_PATH, SUPPORT_EMAIL, supportMailto } from "@/lib/config/contact";
 
 export const metadata = {
   description: "What ClinicLog MD collects, what the AI features send to Google, and how to export or delete it.",
@@ -73,6 +74,7 @@ export default function PrivacyPage() {
           <li><strong>Application tracking:</strong> your school list, secondary prompts and notes, deadlines and fees, interviews and waitlist updates, letters of recommendation (including your recommenders&apos; names), fee waivers, gap-year plans, post-bacc courses and grades, and breaks.</li>
           <li><strong>AI results:</strong> your archetype result and when it was made. Advisor chats, statement outlines and mock interview results are not saved.</li>
           <li><strong>Feedback:</strong> anything you send through the Help Center, with the page you sent it from.</li>
+          <li><strong>Support messages:</strong> what you send through the <Link href="/contact">contact form</Link> or by email: your email address, your name if you give it, the topic and your message, and whether you were signed in. We use them only to answer you.</li>
           <li><strong>Stories:</strong> if you submit a first-generation story, the name, schools, background and quote you enter. Stories are not linked to your account.</li>
         </ul>
         <h3>What we create automatically</h3>
@@ -169,7 +171,7 @@ export default function PrivacyPage() {
             <tr><td>Google (Gemini API)</td><td>AI features</td><td>Only what the <a href="#ai">AI features</a> table lists, only when you use one</td></tr>
             <tr><td>Sentry</td><td>Error tracking, when we turn it on</td><td>Error reports as described in What we collect: the error, the page address without query string, and the time. No account or form data.</td></tr>
             <tr><td>Stripe</td><td>Processes payments and subscriptions for Pro, and runs the billing page where you manage your plan and invoices</td><td>Your email address, an internal account number that links your Stripe customer to your ClinicLog MD account, and the plan you choose. You enter card and billing details directly with Stripe; we never receive your full card number. Stripe also collects device and payment information to prevent fraud, under its own privacy policy.</td></tr>
-            <tr><td>Resend</td><td>Sends weekly summary and reminder emails</td><td>Your email address and the email&apos;s content: hours and entry counts, and for reminders, entry titles and dates. Never descriptions or reflections.</td></tr>
+            <tr><td>Resend</td><td>Sends weekly summary, reminder and contact form emails</td><td>Your email address and the email&apos;s content: hours and entry counts, and for reminders, entry titles and dates. Never descriptions or reflections. For the contact form, your message, which goes to our support inbox.</td></tr>
           </tbody>
         </table>
         <p>
@@ -210,9 +212,10 @@ export default function PrivacyPage() {
       <Section id="retention" n={num()} title="How long we keep it">
         <ul>
           <li>Your account data stays until you delete it or delete your account.</li>
+          <li>Support messages you send while signed in are deleted with your account. Messages sent while signed out are kept for up to 2 years so we can follow up, then deleted. Ask us to delete yours sooner.</li>
           <li>When you delete something, it leaves the live database right away. Our database provider keeps backups for a limited time, so a deleted item can remain in a backup until that backup expires. We do not restore deleted accounts from backups.</li>
           <li>Abuse protection counters kept under an IP address are not tied to your account and are not removed when you delete it. They hold only a count and a time. Error reports are kept by Sentry for up to 90 days.</li>
-          <li>Stories you submitted are not linked to your account, so deleting your account does not remove them. Ask us through the Help Center and we will remove yours.</li>
+          <li>Stories you submitted are not linked to your account, so deleting your account does not remove them. Ask us through the <Link href={DATA_REQUEST_PATH}>contact form</Link> and we will remove yours.</li>
           <li>Netlify keeps its request logs, and Google keeps AI inputs, under their own policies.</li>
         </ul>
       </Section>
@@ -269,8 +272,10 @@ export default function PrivacyPage() {
       <Section id="rights" n={num()} title="California, EU and UK rights">
         <p>
           Depending on where you live, you may have the right to know what we hold about you, get a copy, correct it,
-          delete it, and object to or limit how we use it. Most of these you can do yourself from the Profile page. For
-          anything else, contact us and we will answer within the time the law allows. We will not treat you differently
+          delete it, and object to or limit how we use it. Most of these you can do yourself from the Profile page, which has
+          Export my data and Delete account. For anything else, including access, export or deletion requests you
+          cannot do yourself, send a <Link href={DATA_REQUEST_PATH}>data request</Link> and we will answer within the
+          time the law allows. We will not treat you differently
           for using these rights.
         </p>
         <ul>
@@ -293,8 +298,10 @@ export default function PrivacyPage() {
 
       <Section id="contact" n={num()} title="Contact">
         <p>
-          Sign in, open the Help Center (the Help button in the sidebar or on your Profile page) and send a message
-          under Report a problem. Say that your message is a privacy request.
+          Email <a href={supportMailto({ subject: "Privacy request" })}>{SUPPORT_EMAIL}</a> or use the{" "}
+          <Link href={CONTACT_PATH}>contact form</Link>. You do not need an account. For access, export or deletion
+          requests, choose <Link href={DATA_REQUEST_PATH}>Data or privacy request</Link>. You can also export or delete
+          your data yourself on your Profile page.
         </p>
         <p>
           See also the <Link href="/terms">Terms of Service</Link> and <Link href="/data-sources">Data sources</Link>.

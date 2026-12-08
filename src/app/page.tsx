@@ -44,6 +44,7 @@ const FOOTER_LINKS: [string, string][] = [
   ["Terms", "/terms"],
   ["Changelog", "/changelog"],
   ["Data sources", "/data-sources"],
+  ["Contact", "/contact"],
 ];
 
 export default async function HomePage() {

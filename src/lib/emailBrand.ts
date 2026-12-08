@@ -6,6 +6,7 @@
 // Plain-text versions are built separately by each sender and are unchanged.
 
 import { PALETTE as P } from "./palette";
+import { SUPPORT_EMAIL } from "./config/contact";
 
 const SITE = "https://www.cliniclogmd.com";
 const FONT = "system-ui,-apple-system,Segoe UI,sans-serif";
@@ -45,7 +46,7 @@ export function emailShell({ eyebrow, title, body, footer }: { eyebrow: string; 
 <h1 style="margin:0 0 16px;font-family:${SERIF};font-size:21px;font-weight:600;line-height:1.3;color:${EMAIL.text}">${esc(title)}</h1>
 ${body}
 </div>
-<p class="cl-foot" style="margin:16px 0 0;font-size:13px;line-height:1.6;color:${EMAIL.muted}">${footer}<br>ClinicLog MD, cliniclogmd.com</p>
+<p class="cl-foot" style="margin:16px 0 0;font-size:13px;line-height:1.6;color:${EMAIL.muted}">${footer}<br>Questions? Reply to this email or write to <a href="mailto:${esc(SUPPORT_EMAIL)}" style="color:${EMAIL.muted};text-decoration:underline">${esc(SUPPORT_EMAIL)}</a>.<br>ClinicLog MD, cliniclogmd.com</p>
 </div></body></html>`;
 }
 
@@ -56,3 +57,8 @@ export function brandPage(body: string): string {
 
 export const EMAIL_STYLE = { muted: `color:${EMAIL.muted}`, link: `color:${EMAIL.link};text-decoration:underline` };
 export const PAGE_BUTTON = `background:${P.gold500};color:${P.black};border:0;border-radius:4px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px`;
+
+/** The plain-text twin of the support line in emailShell's footer. */
+export function supportLine(): string {
+  return `Questions? Reply to this email or write to ${SUPPORT_EMAIL}.`;
+}

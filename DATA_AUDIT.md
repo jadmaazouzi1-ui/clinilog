@@ -123,7 +123,7 @@ Full name and undergraduate school were removed from every prompt on 21 Nov 2026
 1. Gemini plan: stay on the unpaid tier. Name and school removed from prompts; the Privacy Policy discloses Google's use and human review, and asks users to leave personal and patient details out of entries they use with AI.
 2. Done, see 1.
 3. 18 and older. Sign-up and re-acceptance ask users to confirm it.
-4. Contact: the Help Center form only (signed in).
+4. Contact: the Help Center form only (signed in). Updated 7 Dec 2026: a public contact form at `/contact` (no account needed) and the support address `SUPPORT_EMAIL` from `src/lib/config/contact.ts` (`cliniclogmd@gmail.com` until `support@cliniclogmd.com` forwards). Messages are stored in `support_messages` (service role only, deleted with the account if sent signed in) and emailed to support through Resend.
 5. Operator: Jad Maazouzi, an individual.
 6. Governing law: North Carolina.
 7. No charge today; notice before any paid feature.

@@ -6,6 +6,7 @@
 import Link from "next/link";
 import LegalPage, { Section } from "@/components/LegalPage";
 import { GOVERNING_LAW, LEGAL_EFFECTIVE, LEGAL_VERSION, OPERATOR } from "@/lib/legal";
+import { CONTACT_PATH, SUPPORT_EMAIL, supportMailto } from "@/lib/config/contact";
 
 export const metadata = {
   description: "The rules for using ClinicLog MD: who can use it, what it is and is not, and your content.",
@@ -236,8 +237,8 @@ export default function TermsPage() {
 
       <Section id="contact" n={num()} title="Contact">
         <p>
-          Sign in, open the Help Center (the Help button in the sidebar or on your Profile page) and send a message under
-          Report a problem.
+          Email <a href={supportMailto({ subject: "Question about the Terms" })}>{SUPPORT_EMAIL}</a> or use the{" "}
+          <Link href={CONTACT_PATH}>contact form</Link>. You do not need an account.
         </p>
       </Section>
     </LegalPage>

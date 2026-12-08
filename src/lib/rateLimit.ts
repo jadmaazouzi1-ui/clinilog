@@ -19,6 +19,7 @@ export const USER_LIMITS = {
   feedback:   { max: 3,  window: 86400 },
   settings:   { max: 60, window: 86400 },
   billing:    { max: 20, window: 86400 },
+  contact:    { max: 10, window: 86400 },
 } as const;
 
 export type UserLimitAction = keyof typeof USER_LIMITS;
@@ -67,7 +68,9 @@ export type AuthLimitAction =
   | "story_submit"
   | "ai_ip"
   | "export_ip"
-  | "pageview_ip";
+  | "pageview_ip"
+  | "contact_ip"
+  | "contact_email";
 
 /**
  * The database function is callable with the public anon key, because these

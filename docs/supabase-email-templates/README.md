@@ -20,3 +20,11 @@ the only one they need. The mark image loads from
 `https://www.cliniclogmd.com/icon-192.png`, so it shows once the recolour is
 deployed. Colours are literal because email clients ignore CSS variables;
 they match `src/styles/theme.css`.
+
+## Support address in these templates
+
+Supabase templates cannot read app config, so the footer has the support
+address written in: `cliniclogmd@gmail.com`. When `NEXT_PUBLIC_SUPPORT_EMAIL`
+changes to `support@cliniclogmd.com`, change it here too and paste the
+templates in again. This is the only place outside `src/lib/config/contact.ts`
+where the address appears.

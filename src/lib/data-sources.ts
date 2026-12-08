@@ -58,11 +58,11 @@ export const SPECIALTY_MATCH: DataSource = {
 
 export const DATA_SOURCES: DataSource[] = [SCHOOL_STATS, SCHOOL_LIST, SPECIALTY_MATCH];
 
-/** Where people report a mistake. Help Center's Report a problem already
- *  exists in the app; this is the public route to it. */
+/** Where people report a mistake: the public contact form, no account needed. */
 export const REPORT_ERROR = {
-  label: "Report a problem in the Help Center",
-  note: "Signed in, open Help and choose Report a problem. Tell us the school or specialty and what looks wrong.",
+  label: "Report a mistake",
+  href: "/contact?topic=bug",
+  note: "Use the contact form and choose Bug. Tell us the school or specialty and what looks wrong.",
 };
 
 export const DATA_PAGE = "/data-sources";

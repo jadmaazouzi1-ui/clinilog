@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
+import { SUPPORT_EMAIL, supportMailto } from "@/lib/config/contact";
 
 export default function NotFound() {
   return (
@@ -22,6 +23,10 @@ export default function NotFound() {
               <Link href="/dashboard" className="btn btn-primary">Go to your Overview</Link>
               <Link href="/" className="btn btn-ghost">Home page</Link>
             </div>
+            <p className="text-sm" style={{ color: "var(--text-muted)", marginTop: "var(--sp-4)" }}>
+              Followed a broken link on our site? <Link href="/contact?topic=bug" className="link">Tell us</Link> or email{" "}
+              <a href={supportMailto({ subject: "Broken link" })} className="link">{SUPPORT_EMAIL}</a>.
+            </p>
           </div>
         </div>
       </div>

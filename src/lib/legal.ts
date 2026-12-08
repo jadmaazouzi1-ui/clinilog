@@ -12,6 +12,7 @@ export const LEGAL_CHANGES = [
   "AI features now have a monthly limit per plan.",
   "Payments are handled by Stripe. The Privacy Policy lists what Stripe receives.",
   "ClinicLog MD is now open to pre-health students at any school. A Wake Forest email is no longer needed to sign up.",
+  "You can reach us without an account, through the Contact page or by email. The Privacy Policy explains what we keep from support messages and for how long.",
 ]
 
 export const OPERATOR = "Jad Maazouzi";

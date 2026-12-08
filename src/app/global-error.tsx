@@ -1,6 +1,7 @@
 "use client";
 
 import { PALETTE as P } from "@/lib/palette";
+import { SUPPORT_EMAIL, supportMailto } from "@/lib/config/contact";
 
 // Last-resort boundary for errors thrown in the root layout. It replaces the
 // whole document, so the stylesheet may not have loaded: colours come from
@@ -26,6 +27,9 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           >
             Try again
           </button>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, lineHeight: 1.6, color: P.stone700, marginTop: 32 }}>
+            Still broken? Email <a href={supportMailto({ subject: "Site did not load" })} style={{ color: P.ink }}>{SUPPORT_EMAIL}</a>.
+          </p>
         </main>
       </body>
     </html>

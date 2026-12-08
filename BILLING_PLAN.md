@@ -133,11 +133,26 @@ Do these in test mode first, then again in live mode before launch. Payment meth
    - Check that the domain shows **Apple Pay: Enabled**.
 4. **Test:** open Pricing on an iPhone in Safari with a card in Wallet, and in Chrome on Android or desktop with a saved card. Start checkout. Expect the Apple Pay or Google Pay button above the card form. In test mode Apple Pay uses your real Wallet card but no charge is made.
 
+### Support email in Stripe: steps you do by hand
+
+Stripe shows a support address on Checkout, receipts, invoices and the Customer Portal. Use the same address as the app's `SUPPORT_EMAIL` (`src/lib/config/contact.ts`). Today that is `cliniclogmd@gmail.com`; it becomes `support@cliniclogmd.com` once forwarding works (see EMAIL_SETUP.md). When it changes, update it here and in Stripe.
+
+1. Go to **Settings > Business > Public details**:
+   - Public business name: `ClinicLog MD`
+   - Support email: `SUPPORT_EMAIL`
+   - Support URL: `https://www.cliniclogmd.com/contact`
+   - Website: `https://www.cliniclogmd.com`
+   - Leave the support phone empty.
+2. Go to **Settings > Business > Customer emails**:
+   - Turn on "Successful payments" and "Refunds", so receipts are sent.
+   - Receipts show the support email from step 1, and customer replies go to it.
+3. Do this in test mode and again in live mode.
+
 ### Customer Portal: steps you do by hand (Stripe dashboard, test mode)
 
 1. Turn on **Test mode** (top right).
 2. Go to **Settings > Billing > Customer portal**.
-3. Under **Business information**, add the name "ClinicLog MD" and links to `https://www.cliniclogmd.com/terms` and `/privacy`.
+3. Under **Business information**, add the name "ClinicLog MD", links to `https://www.cliniclogmd.com/terms` and `/privacy`, and the support email `SUPPORT_EMAIL` (the Portal shows the Public details support email; check it matches).
 4. Under **Invoices**, turn on "Invoice history".
 5. Under **Customer information**, allow updating the email address and billing address.
 6. Under **Payment methods**, allow updating payment methods.

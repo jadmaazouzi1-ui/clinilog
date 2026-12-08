@@ -10,6 +10,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-07",
+    title: "Contact support without an account",
+    body: "A new Contact page lets anyone send a message about a bug, an account or billing question, a data or privacy request, or feedback, with no account needed. You get a confirmation email. The support address is on the Contact page and in every email we send.",
+    tags: ["Help"],
+  },
+  {
     date: "2026-12-06",
     title: "Open to every school",
     body: "Anyone with a working email address can now create an account, at any school. You confirm the address once before signing in. Existing accounts and everything in them are unchanged.",

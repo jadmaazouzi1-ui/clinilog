@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PublicPage from "@/components/PublicPage";
 import { DATA_SOURCES, REPORT_ERROR, reviewedLabel } from "@/lib/data-sources";
+import { SUPPORT_EMAIL, supportMailto } from "@/lib/config/contact";
 import { SCHOOLS, hasPublishedStats } from "@/lib/schools";
 import { SPECIALTIES } from "@/lib/specialties";
 
@@ -122,8 +123,9 @@ export default function DataSourcesPage() {
         <div className="legal-prose" style={{ marginTop: "var(--sp-4)" }}>
           <h2 id="report">Found a mistake?</h2>
           <p>
-            {REPORT_ERROR.note} If you are not signed in, <Link href="/auth/login">sign in</Link> first. Corrections are
-            checked against the school&apos;s own site or the NRMP report before they change here.
+            {REPORT_ERROR.note} <Link href={REPORT_ERROR.href}>{REPORT_ERROR.label}</Link>, or email{" "}
+            <a href={supportMailto({ subject: "Data correction" })}>{SUPPORT_EMAIL}</a>. Corrections are checked against
+            the school&apos;s own site or the NRMP report before they change here.
           </p>
         </div>
       </div>
