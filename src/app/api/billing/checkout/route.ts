@@ -43,8 +43,18 @@ export async function POST(req: Request) {
 
   try {
     let customerId = ent.subscription?.stripe_customer_id ?? null;
+    if (customerId) {
+      // A customer deleted in the Dashboard cannot be billed; start a new one.
+      const existing = await stripe.customers.retrieve(customerId).catch(() => null);
+      if (!existing || existing.deleted) customerId = null;
+    }
     if (!customerId) {
-      const customer = await stripe.customers.create({ email: user.email ?? undefined, metadata: { user_id: user.id } });
+      // The idempotency key makes a double click or a retry within 24 hours
+      // return the same customer instead of creating a second one.
+      const customer = await stripe.customers.create(
+        { email: user.email ?? undefined, metadata: { user_id: user.id } },
+        { idempotencyKey: `customer-${user.id}-${ent.subscription?.stripe_customer_id ?? "new"}` },
+      );
       customerId = customer.id;
       const { error } = await admin.from("subscriptions").upsert({ user_id: user.id, stripe_customer_id: customerId, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
       if (error) throw new Error(`store customer ${error.code}`);

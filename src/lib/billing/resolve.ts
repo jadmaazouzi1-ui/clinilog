@@ -4,6 +4,7 @@ import { EARLY_ACCESS, PAST_DUE_GRACE_DAYS, PLANS, type GatedFeature, type PlanC
 export interface SubscriptionRow {
   status: string | null;
   plan: string | null;
+  current_period_start?: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean | null;
   stripe_customer_id?: string | null;
@@ -29,7 +30,10 @@ const DAY = 86_400_000;
 /**
  * Plan rules:
  * - active and trialing are Pro.
- * - past_due stays Pro for PAST_DUE_GRACE_DAYS after the period end.
+ * - past_due stays Pro for PAST_DUE_GRACE_DAYS after the failed renewal,
+ *   which is the start of the current period. Stripe moves the period
+ *   forward when it bills the renewal, so by the time a payment fails the
+ *   period end is a whole interval away and cannot be used here.
  * - anything else is Free, unless the account is early access and the
  *   early-access window is still open.
  * - while billing is not configured (no valid Stripe key), nobody can pay,
@@ -51,8 +55,10 @@ export function resolveEntitlements(
   if (status === "active" || status === "trialing") {
     plan = "pro";
     source = "subscription";
-  } else if (status === "past_due" && sub?.current_period_end) {
-    const ends = new Date(new Date(sub.current_period_end).getTime() + PAST_DUE_GRACE_DAYS * DAY);
+  } else if (status === "past_due" && (sub?.current_period_start || sub?.current_period_end)) {
+    // Rows synced before current_period_start existed fall back to the period end.
+    const from = sub.current_period_start ?? sub.current_period_end!;
+    const ends = new Date(new Date(from).getTime() + PAST_DUE_GRACE_DAYS * DAY);
     if (now < ends) {
       plan = "pro";
       source = "grace";

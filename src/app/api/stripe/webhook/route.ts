@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { getStripe } from "@/lib/billing/stripe";
+import { getStripe, isStripeTestMode } from "@/lib/billing/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { handleStripeEvent, type SubLike, type WebhookDeps } from "@/lib/billing/webhook";
 
@@ -33,6 +33,13 @@ export async function POST(req: Request) {
     // Never log the body or the header.
     console.error("[stripe-webhook] signature check failed");
     return NextResponse.json({ error: "Bad signature." }, { status: 400 });
+  }
+
+  // A test key must never act on a live event (or the reverse). This only
+  // happens when the webhook secret and the API key come from different modes.
+  if (event.livemode === isStripeTestMode()) {
+    console.error(`[stripe-webhook] ${event.id}: mode mismatch, ignored`);
+    return NextResponse.json({ received: true, outcome: "ignored" });
   }
 
   const deps: WebhookDeps = {

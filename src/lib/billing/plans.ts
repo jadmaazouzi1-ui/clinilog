@@ -61,7 +61,7 @@ export type BillingInterval = keyof typeof PRICES;
 /** Created by scripts/stripe-setup.ts as a coupon plus a promotion code. */
 export const FOUNDING_COUPON = { code: "FOUNDING", percentOff: 50, durationInMonths: 12, maxRedemptions: 100 };
 
-/** past_due keeps Pro this many days after the period end, while Stripe retries the card. */
+/** past_due keeps Pro this many days after the failed renewal, while Stripe retries the card. */
 export const PAST_DUE_GRACE_DAYS = 7;
 
 /**

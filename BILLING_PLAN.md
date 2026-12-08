@@ -113,10 +113,11 @@ No row is ever deleted or locked by the database. On a gated page, a Free user s
 - The webhook writes to `subscriptions` through the service role, and records every event in `processed_stripe_events` so replays do nothing.
 - **Status mapping:**
   - `active` and `trialing` count as Pro.
-  - `past_due` stays Pro for 7 days after the period end.
+  - `past_due` stays Pro for 7 days after the failed renewal (the start of the current period, stored as `current_period_start`). Stripe moves the period end forward when it bills the renewal, so the period end cannot be used.
   - Anything else is Free.
 - **Guard rails:**
   - Billing code refuses to start unless `STRIPE_SECRET_KEY` starts with `sk_test_` or `ALLOW_LIVE_BILLING=true` is set.
+  - The webhook ignores any event whose mode (live or test) does not match the key.
   - A "Test mode" banner shows whenever the key is a test key.
 
 ### Payment methods and Apple Pay: steps you do by hand (Stripe dashboard)
@@ -162,11 +163,53 @@ Stripe shows a support address on Checkout, receipts, invoices and the Customer 
 8. Under **Subscriptions**, turn on "Customers can switch plans".
    - Add the Pro product with its monthly and annual prices.
    - Proration: "Prorate charges and credits".
-9. Save. Copy nothing: the app creates portal sessions with the default configuration.
+9. Save. This is the default configuration.
+   - Faster: `npm run stripe:setup` now creates the same settings as a named configuration and prints `STRIPE_PORTAL_CONFIGURATION=bpc_...`. Set that in Netlify and the app uses it; without it, portal sessions use the default from steps 2 to 8.
 10. Go to **Developers > Webhooks > Add endpoint**.
     - URL: `https://www.cliniclogmd.com/api/stripe/webhook`
     - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
     - Copy the signing secret into `STRIPE_WEBHOOK_SECRET` in the hosting settings.
+
+## Implementation review (8 Dec 2026)
+
+### Target plan
+
+1. **Products and prices:** one Pro product with a $6 monthly price and a yearly price, both found by lookup key, plus the founding coupon behind the `FOUNDING` promotion code. Created by an idempotent test-mode script. The price ids reach the app only through env vars.
+2. **Checkout:** hosted Checkout in subscription mode. The server picks the price from the interval the browser names. Dynamic payment methods, promotion codes on, `client_reference_id` and `metadata.user_id` on both the session and the subscription. One Stripe customer per user.
+3. **Customer Portal:** a named configuration covering plan switching between the two prices, cancel at period end, card updates and invoice history, with links to the terms and privacy pages.
+4. **Webhooks:** verify the signature over the raw body; record event ids so replays do nothing; on each subscription or invoice event, re-read the subscription from Stripe and store it, so order does not matter. Never act on an event from the other mode.
+5. **Entitlements:** one server function decides the plan from the stored row. Every paid page, action and AI route calls it. The client never decides.
+6. **Failed payments:** `past_due` keeps Pro for a short grace period while Stripe retries. Stripe emails the customer, and the subscription ends when retries run out.
+7. **Safety:** test keys only, secrets only in env, `.env*` ignored by git.
+
+### What was already in place
+
+- Signature check on the raw body (`req.text()` into `constructEvent`), with a 512 KB cap and no logging of bodies or headers.
+- Idempotency: `processed_stripe_events` is written only after success, so failures are retried. Replays and out-of-order events end at the right state, and events about an old subscription never overwrite a newer live one.
+- `invoice.payment_failed`, `invoice.paid` and `customer.subscription.created`, `updated` and `deleted` are all handled by re-reading the subscription.
+- Entitlements are checked on the server in every Pro page and action. Delete actions stay open on purpose, so people can always remove their own data.
+- No secret keys in client code or in git history. `.env*` is ignored apart from the examples.
+- Test key guard in the app (`sk_test_` or `rk_test_` unless `ALLOW_LIVE_BILLING=true`) and in the setup script (`sk_test_` only, no override).
+- Price ids from env, with an allow list.
+- Dynamic payment methods, and the Apple Pay domain step documented above.
+
+### Gaps found and fixes, in priority order
+
+1. **Fixed: past_due grace was about 5 weeks, not 7 days.** It was counted from the period end, but Stripe moves the period end a full interval ahead when it bills the renewal. A failed monthly payment kept Pro for about 37 days, and the billing page gave that date as the deadline to fix the card. Grace now counts from `current_period_start` (new column, migration `20261208120000_subscription_period_start.sql`). Rows synced before the change fall back to the old rule until their next webhook.
+2. **Fixed: `NEXT_PUBLIC_APP_URL` was documented as the apex domain.** Success, cancel and Portal return URLs would have gone through the apex redirect. The table now says `https://www.cliniclogmd.com`. Check the value in Netlify.
+3. **Fixed: no Customer Portal configuration in code.** `scripts/stripe-setup.ts` now creates or updates one (switch monthly and yearly, cancel at period end, card updates, invoice history, terms and privacy links). The portal route uses `STRIPE_PORTAL_CONFIGURATION` when it is set.
+4. **Fixed: mode mismatch.** If the webhook secret and API key ever come from different modes, live events are now ignored on a test key, and test events on a live key.
+5. **Fixed: duplicate customers.** A double click could create two Stripe customers. Customer creation now uses an idempotency key.
+6. **Fixed: a customer deleted in the Dashboard broke Checkout and the Portal.** Checkout now creates a new customer when the stored one is deleted. The Portal returns the "no billing account yet" message instead of an error.
+7. **Dashboard step: retries and failed-payment emails** (see below). Without them, the length of `past_due` and whether the customer is told depend on Stripe's defaults.
+8. **Not changed, low risk: Pro tables can be written through the Supabase API directly.** RLS allows people to write their own rows, so a Free user with their own session token could add rows to a Pro tracker without the UI. It is only their own data and the pages stay gated. Closing it needs RLS policies that read the plan. Worth doing before live mode if Pro features ever unlock anything beyond the person's own records.
+9. **Not changed: the webhook does not check that a subscription's price is one of ours.** Only this app creates subscriptions, and checking would cut off subscribers on an older price after a price change. Revisit if other products are ever added to the account.
+
+### Failed payments: steps you do by hand (Stripe dashboard, test mode, then live)
+
+1. Go to **Settings > Billing > Revenue recovery > Retries**. Turn on Smart Retries, keep the retry window at 1 or 2 weeks, and set "If all retries for a payment fail" to **Cancel the subscription**. The app then moves the account to Free when Stripe cancels.
+2. Go to **Settings > Billing > Revenue recovery > Emails** and turn on **Send emails when card payments fail**, using the Stripe-hosted page link, so the customer can update their card.
+3. In the same area, turn on emails about expiring cards if you want them.
 
 ## Database (Phase 2, shown to you before it runs)
 
@@ -219,7 +262,8 @@ Set in Netlify (and in `.env.local` for local work). Names only, never values, a
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` from the test webhook endpoint |
 | `STRIPE_PRICE_PRO_MONTHLY` | Printed by `npm run stripe:setup` |
 | `STRIPE_PRICE_PRO_ANNUAL` | Printed by `npm run stripe:setup` |
-| `NEXT_PUBLIC_APP_URL` | `https://cliniclogmd.com` |
+| `STRIPE_PORTAL_CONFIGURATION` | Optional. `bpc_...`, printed by `npm run stripe:setup` |
+| `NEXT_PUBLIC_APP_URL` | `https://www.cliniclogmd.com` (www, no trailing slash). Checkout success and cancel and the Portal return use it. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Needed by the webhook and the AI counters. Server only. |
 | `AI_ENABLED` | Optional. `false` turns AI off. |
 | `AI_GLOBAL_DAILY_MAX` | Optional. Default 200. |

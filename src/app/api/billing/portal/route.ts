@@ -25,9 +25,17 @@ export async function POST(req: Request) {
   }
 
   try {
+    const customer = await stripe.customers.retrieve(data.stripe_customer_id).catch(() => null);
+    if (!customer || customer.deleted) {
+      return NextResponse.json({ error: "There is no billing account yet. Choose a plan on the Pricing page first." }, { status: 404 });
+    }
+    // STRIPE_PORTAL_CONFIGURATION comes from scripts/stripe-setup.ts. Without
+    // it Stripe uses the default portal settings from the Dashboard.
+    const configuration = process.env.STRIPE_PORTAL_CONFIGURATION || undefined;
     const session = await stripe.billingPortal.sessions.create({
       customer: data.stripe_customer_id,
       return_url: `${appUrl()}/profile#billing`,
+      ...(configuration ? { configuration } : {}),
     });
     return NextResponse.json({ url: session.url });
   } catch (err) {

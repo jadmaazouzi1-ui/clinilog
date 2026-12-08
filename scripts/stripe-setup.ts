@@ -1,5 +1,6 @@
-// Creates the ClinicLog MD Pro product, its monthly and yearly prices, and the
-// founding member coupon with its promotion code, in Stripe TEST MODE only.
+// Creates the ClinicLog MD Pro product, its monthly and yearly prices, the
+// founding member coupon with its promotion code and the Customer Portal
+// configuration, in Stripe TEST MODE only.
 // Safe to run more than once: it finds what already exists by lookup key or
 // id and only creates what is missing. Prints the env vars to set.
 //
@@ -68,11 +69,52 @@ async function findOrCreatePromotionCode(coupon: string): Promise<Stripe.Promoti
   return stripe.promotionCodes.create({ code: COUPON.code, promotion: { type: "coupon", coupon } });
 }
 
+const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.cliniclogmd.com").replace(/\/+$/, "");
+
+/**
+ * Customer Portal: switch between monthly and yearly, cancel at the end of
+ * the period (never immediately), update the card, see invoices. Found by
+ * metadata and updated in place, so reruns keep one configuration.
+ */
+async function findOrCreatePortal(productId: string, priceIds: string[]): Promise<Stripe.BillingPortal.Configuration> {
+  const params = {
+    business_profile: {
+      headline: "ClinicLog MD billing",
+      privacy_policy_url: `${site}/privacy`,
+      terms_of_service_url: `${site}/terms`,
+    },
+    default_return_url: `${site}/profile#billing`,
+    features: {
+      customer_update: { enabled: true, allowed_updates: ["email" as const] },
+      invoice_history: { enabled: true },
+      payment_method_update: { enabled: true },
+      subscription_cancel: {
+        enabled: true,
+        mode: "at_period_end" as const,
+        proration_behavior: "none" as const,
+        cancellation_reason: { enabled: true, options: ["too_expensive" as const, "unused" as const, "missing_features" as const, "other" as const] },
+      },
+      subscription_update: {
+        enabled: true,
+        default_allowed_updates: ["price" as const],
+        proration_behavior: "create_prorations" as const,
+        products: [{ product: productId, prices: priceIds }],
+      },
+    },
+    metadata: { cliniclog_key: "portal" },
+  };
+  const list = await stripe.billingPortal.configurations.list({ limit: 100 });
+  const found = list.data.find((c) => c.metadata?.cliniclog_key === "portal");
+  if (found) return stripe.billingPortal.configurations.update(found.id, params);
+  return stripe.billingPortal.configurations.create(params);
+}
+
 const product = await findOrCreateProduct();
 const monthly = await findOrCreatePrice(product.id, "cliniclog_pro_monthly", Math.round(PRICES.monthly.amountUsd * 100), "month");
 const annual = await findOrCreatePrice(product.id, "cliniclog_pro_annual", Math.round(PRICES.annual.amountUsd * 100), "year");
 const coupon = await findOrCreateCoupon();
 const promo = await findOrCreatePromotionCode(coupon.id);
+const portal = await findOrCreatePortal(product.id, [monthly.id, annual.id]);
 
 console.log("Stripe test mode is set up.\n");
 console.log(`Product:        ${product.id}`);
@@ -81,3 +123,4 @@ console.log(`Promotion code: ${promo.code}\n`);
 console.log("Add these to .env.local and to the hosting provider's environment settings:\n");
 console.log(`${PRICES.monthly.envVar}=${monthly.id}`);
 console.log(`${PRICES.annual.envVar}=${annual.id}`);
+console.log(`STRIPE_PORTAL_CONFIGURATION=${portal.id}`);

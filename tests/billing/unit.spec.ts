@@ -52,6 +52,18 @@ test.describe("entitlements", () => {
     expect(resolveEntitlements(sub("past_due", null), NEW_ACCOUNT, NOW).plan).toBe("free");
   });
 
+  test("past_due grace counts from the failed renewal (period start), not the new period end", () => {
+    // Renewal billed 2 days ago; Stripe already moved the period end a month ahead.
+    const start = new Date(NOW.getTime() - 2 * DAY).toISOString();
+    const end = new Date(NOW.getTime() + 28 * DAY).toISOString();
+    const row = { ...sub("past_due", end), current_period_start: start };
+    const e = resolveEntitlements(row, NEW_ACCOUNT, NOW);
+    expect(e.plan).toBe("pro");
+    expect(e.graceEndsAt).toBe(new Date(new Date(start).getTime() + PAST_DUE_GRACE_DAYS * DAY).toISOString());
+    const after = new Date(new Date(start).getTime() + PAST_DUE_GRACE_DAYS * DAY);
+    expect(resolveEntitlements(row, NEW_ACCOUNT, after).plan).toBe("free");
+  });
+
   test("early access: accounts from before launch get Pro until the end date", () => {
     const old = "2026-11-01T00:00:00Z";
     const during = new Date(new Date(EARLY_ACCESS.proUntil).getTime() - DAY);
@@ -107,7 +119,7 @@ function fakes(subs: Record<string, SubLike>, rows: Record<string, { stripe_subs
 
 const subOf = (id: string, status: string, extra: Partial<SubLike> = {}): SubLike => ({
   id, status, customer: "cus_1", metadata: { user_id: "user-1" }, cancel_at_period_end: false, cancel_at: null,
-  items: { data: [{ price: { id: "price_m" }, current_period_end: 1_800_000_000 }] }, ...extra,
+  items: { data: [{ price: { id: "price_m" }, current_period_start: 1_797_408_000, current_period_end: 1_800_000_000 }] }, ...extra,
 });
 
 const ev = (id: string, type: string, object: Record<string, unknown>): EventLike => ({ id, type, data: { object } });
@@ -122,6 +134,7 @@ test.describe("webhook", () => {
     expect(f.upserts).toHaveLength(1);
     expect(f.upserts[0]).toMatchObject({ user_id: "user-1", plan: "pro", status: "active", price_id: "price_m", stripe_customer_id: "cus_1" });
     expect(f.upserts[0].current_period_end).toBe(new Date(1_800_000_000 * 1000).toISOString());
+    expect(f.upserts[0].current_period_start).toBe(new Date(1_797_408_000 * 1000).toISOString());
   });
 
   test("a failed write is not recorded, so Stripe's retry is processed", async () => {

@@ -9,7 +9,7 @@ export interface SubLike {
   metadata?: Record<string, string> | null;
   cancel_at_period_end: boolean;
   cancel_at?: number | null;
-  items: { data: { price: { id: string }; current_period_end?: number }[] };
+  items: { data: { price: { id: string }; current_period_start?: number; current_period_end?: number }[] };
 }
 
 export interface EventLike {
@@ -25,6 +25,7 @@ export interface SubscriptionUpsert {
   status: string;
   price_id: string | null;
   plan: "free" | "pro";
+  current_period_start: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   updated_at: string;
@@ -85,6 +86,8 @@ export function subscriptionRef(event: EventLike): { subscriptionId: string | nu
 export function toRow(sub: SubLike, userId: string, now = new Date()): SubscriptionUpsert {
   const ends = sub.items.data.map((i) => i.current_period_end ?? 0).filter(Boolean);
   const periodEnd = ends.length ? Math.max(...ends) : null;
+  const starts = sub.items.data.map((i) => i.current_period_start ?? 0).filter(Boolean);
+  const periodStart = starts.length ? Math.min(...starts) : null;
   return {
     user_id: userId,
     stripe_customer_id: idOf(sub.customer)!,
@@ -92,6 +95,7 @@ export function toRow(sub: SubLike, userId: string, now = new Date()): Subscript
     status: sub.status,
     price_id: sub.items.data[0]?.price.id ?? null,
     plan: planForStatus(sub.status),
+    current_period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
     current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
     cancel_at_period_end: sub.cancel_at_period_end || !!sub.cancel_at,
     updated_at: now.toISOString(),
