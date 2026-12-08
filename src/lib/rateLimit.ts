@@ -70,7 +70,8 @@ export type AuthLimitAction =
   | "export_ip"
   | "pageview_ip"
   | "contact_ip"
-  | "contact_email";
+  | "contact_email"
+  | "demo_ip";
 
 /**
  * The database function is callable with the public anon key, because these

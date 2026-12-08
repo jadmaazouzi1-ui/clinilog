@@ -187,3 +187,44 @@ test("14. oversized or malformed bodies get a short generic error", async ({ req
     expect(text).not.toMatch(/stack|at \w+ \(|node_modules/i);
   }
 });
+
+test("15. sample mode works signed out and never calls Supabase or a data API", async ({ page }) => {
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    const u = new URL(r.url());
+    if (u.hostname.endsWith("supabase.co") || (u.pathname.startsWith("/api/") && u.pathname !== "/api/pageview")) calls.push(u.href);
+  });
+  for (const path of ["/demo", "/demo/experiences", "/demo/path", "/demo/tracker", "/demo/schools", "/demo/new", "/demo/experiences/sample-01"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(200);
+    await expect(page.getByText("You are viewing sample data")).toBeVisible();
+    expect(await page.title()).toBe("ClinicLog MD");
+  }
+  await page.goto("/demo");
+  await expect(page.getByText("431 hrs across 25 entries").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create account" })).toBeVisible();
+  // No account identity in the header, and the off controls explain why.
+  await expect(page.getByText("Sample Student", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Settings" })).toHaveAttribute("aria-disabled", "true");
+  expect(calls).toEqual([]);
+
+  // The real routes stay protected.
+  for (const path of ["/dashboard", "/dashboard/new", "/profile"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/auth\/login/);
+  }
+});
+
+test("16. contact form: validation, honeypot and no client access to stored messages", async ({ request }) => {
+  const post = (data: object) => request.post("/api/contact", { headers: { "Content-Type": "application/json" }, data });
+  expect((await post({ email: "nope", topic: "bug", message: "hi" })).status()).toBe(400);
+  expect((await post({ email: "a@example.com", topic: "bug", message: "x".repeat(2001) })).status()).toBe(400);
+  // Honeypot: looks like success, nothing is stored or sent.
+  const trap = await post({ email: "a@example.com", topic: "bug", message: "hi", website: "x" });
+  expect(trap.status()).toBe(200);
+  expect(await trap.json()).toEqual({ ok: true });
+
+  test.skip(!SUPABASE_URL || !ANON_KEY, "Supabase env not loaded");
+  const res = await request.get(`${SUPABASE_URL}/rest/v1/support_messages?select=*`, { headers: { apikey: ANON_KEY!, Authorization: `Bearer ${ANON_KEY}` } });
+  expect([401, 403]).toContain(res.status());
+});

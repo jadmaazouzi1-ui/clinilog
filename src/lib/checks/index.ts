@@ -2,7 +2,7 @@
 // The dashboard panel and the reminder email both read from here so they
 // can never disagree. Pure functions only: no I/O, no clock unless passed.
 
-import type { ExperienceType } from "../types";
+import type { Experience, ExperienceType } from "../types";
 import { BENCHMARKS, BENCHMARK_LABEL } from "../benchmarks";
 
 export type Severity = "important" | "heads_up" | "note";
@@ -357,3 +357,18 @@ export function visibleFindings(findings: Finding[], dismissals: Dismissal[], no
 
 /** Dismissal keys are built only from slugs, so they always match this. */
 export const FINDING_KEY = /^[a-z0-9:_+-]{1,200}$/;
+
+/** Reduce full entries to what the checks read. Descriptions become a yes/no. */
+export function toCheckEntries(experiences: Experience[]): CheckEntry[] {
+  return experiences.map((e) => ({
+    id: e.id,
+    title: e.title,
+    organization: e.organization,
+    type: e.type,
+    start_date: e.start_date,
+    end_date: e.end_date,
+    hours: Number(e.hours),
+    hasDescription: !!e.description && e.description.trim().length > 0,
+    updated_at: e.updated_at ?? e.created_at,
+  }));
+}

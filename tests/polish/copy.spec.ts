@@ -48,8 +48,13 @@ test("every page has a description under the length limit and no title of its ow
   const pages = walk("src/app").filter((p) => p.endsWith("page.tsx"));
   for (const p of pages) {
     const own = readFileSync(p, "utf8");
-    const layout = join(p, "..", "layout.tsx");
-    const src = /export const metadata|generateMetadata/.test(own) ? own : existsSync(layout) ? readFileSync(layout, "utf8") : "";
+    // A client page takes its description from the nearest layout above it.
+    let src = own;
+    for (let dir = join(p, ".."); !/export const metadata|generateMetadata/.test(src) && dir.startsWith("src/app"); dir = join(dir, "..")) {
+      const layout = join(dir, "layout.tsx");
+      if (existsSync(layout) && dir !== "src/app") src = readFileSync(layout, "utf8");
+    }
+    if (!/export const metadata|generateMetadata/.test(src)) src = "";
     expect(/export const metadata|generateMetadata/.test(src), `${p} has no metadata`).toBe(true);
     // Every tab reads "ClinicLog MD" from the root layout (tests/polish/titles.spec.ts).
     expect(/^\s*title:/m.test(src.slice(src.indexOf("export const metadata"))), `${p} sets its own title`).toBe(false);

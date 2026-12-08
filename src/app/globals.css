@@ -802,3 +802,64 @@ ul.legal-prose { list-style: disc; padding-left: 1.25rem; margin-bottom: var(--s
   height: 1px;
   overflow: hidden;
 }
+
+/* ── Sample mode (/demo) ──────────────────────────────────────────────── */
+.demo-tip { position: relative; display: inline-flex; }
+.demo-tip [aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.demo-tip-text {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 10px;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.demo-tip:hover .demo-tip-text,
+.demo-tip:focus-within .demo-tip-text { visibility: visible; opacity: 1; }
+.demo-card { position: relative; }
+.demo-card > .demo-tag {
+  position: absolute;
+  top: -12px;
+  right: 12px;
+  z-index: 1;
+  background: var(--background);
+  border-color: var(--border-strong);
+}
+.demo-banner {
+  position: relative;
+  z-index: 40;
+  background: var(--action);
+  color: var(--on-action);
+}
+.demo-banner a { color: var(--on-action); }
+.demo-banner .demo-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: var(--on-action);
+  color: var(--action);
+  font-weight: 600;
+  text-decoration: none;
+}
+.demo-banner .demo-banner-cta:focus-visible,
+.demo-banner a:focus-visible { outline: 2px solid var(--on-action); outline-offset: 2px; }
+.demo-nav a[aria-current="page"] { color: var(--text); border-bottom-color: var(--action); }
+/* Sticky from tablet width up. On phones it wraps to two rows, so it stays
+   at the top of each page instead of taking a fifth of the screen. Keyboard
+   focus never lands under it. */
+@media (min-width: 640px) {
+  .demo-banner { position: sticky; top: 0; }
+  html:has(.demo-banner) { scroll-padding-top: 64px; }
+}

@@ -115,7 +115,7 @@ export default async function LoginPage({
   return (
     <AuthFrame
       title="Sign in"
-      footer={<>New to ClinicLog MD? <Link href="/auth/signup" className="link">Create an account</Link></>}
+      footer={<>New to ClinicLog MD? <Link href="/auth/signup" className="link">Create an account</Link> or <Link href="/demo" className="link">see a sample dashboard</Link>.</>}
     >
       {errorNotice}
       <form action={login} style={{ display: "grid", gap: "var(--sp-3)" }}>

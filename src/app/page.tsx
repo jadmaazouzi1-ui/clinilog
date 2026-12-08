@@ -44,6 +44,7 @@ const FOOTER_LINKS: [string, string][] = [
   ["Terms", "/terms"],
   ["Changelog", "/changelog"],
   ["Data sources", "/data-sources"],
+  ["Sample dashboard", "/demo"],
   ["Contact", "/contact"],
 ];
 
@@ -77,6 +78,7 @@ export default async function HomePage() {
             </p>
             <div className="lp-cta">
               <Link href="/auth/signup" className="btn btn-primary lp-btn-lg">Create an account</Link>
+              <Link href="/demo" className="btn btn-secondary lp-btn-lg">See a sample dashboard</Link>
               <p className="lp-cta-note">For pre-health students at any school.</p>
             </div>
           </section>

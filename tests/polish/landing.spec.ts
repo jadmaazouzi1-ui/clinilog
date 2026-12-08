@@ -55,13 +55,18 @@ test.describe("Landing page", () => {
 
   test("one promise, one action, real screenshots labelled as sample", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1, name: "Keep every hour ready for AMCAS." })).toBeVisible();
-    // The only button-style action is Create an account; Sign in is a text link.
-    const ctas = page.locator(".lp .btn");
-    expect(await ctas.count()).toBeGreaterThan(0);
-    for (const el of await ctas.all()) {
+    // Button-style actions: Create an account (primary), plus one secondary
+    // "See a sample dashboard" in the hero. Sign in is a text link.
+    const primary = page.locator(".lp .btn-primary");
+    expect(await primary.count()).toBeGreaterThan(0);
+    for (const el of await primary.all()) {
       await expect(el).toHaveText("Create an account");
       await expect(el).toHaveAttribute("href", "/auth/signup");
     }
+    const secondary = page.locator(".lp .btn:not(.btn-primary)");
+    expect(await secondary.count()).toBe(1);
+    await expect(secondary).toHaveText("See a sample dashboard");
+    await expect(secondary).toHaveAttribute("href", "/demo");
     for (const link of await page.getByRole("link", { name: "Sign in" }).all()) {
       await expect(link).toHaveAttribute("href", "/auth/login");
     }

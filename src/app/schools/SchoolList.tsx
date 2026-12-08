@@ -6,6 +6,7 @@ import { School, SCHOOLS, ALL_STATES, hasPublishedStats } from "@/lib/schools";
 import SchoolActions from "./SchoolActions";
 import ExportTargetList from "./ExportTargetList";
 import { EmptyState } from "@/components/ui";
+import DisabledAction from "@/components/demo/DisabledAction";
 import DataNote, { SourceLine } from "@/components/DataNote";
 import { NOTES, SCHOOL_STATS, reviewedLabel } from "@/lib/data-sources";
 
@@ -23,12 +24,15 @@ export default function SchoolList({
   clinicalHours = 0,
   userName = "",
   canMatch = true,
+  demo = false,
 }: {
   userEmail: string;
   statuses?: Record<string, "Target" | "Applying">;
   clinicalHours?: number;
   userName?: string;
   canMatch?: boolean;
+  /** Sample mode: statuses are shown, changing them and exporting are off. */
+  demo?: boolean;
 }) {
   const [gpa, setGpa] = useState("");
   const [mcat, setMcat] = useState("");
@@ -157,7 +161,11 @@ export default function SchoolList({
         <p className="text-sm" style={{ color: "var(--text-muted)" }} aria-live="polite">
           Showing <span className="font-semibold tnum" style={{ color: "var(--text)" }}>{filtered.length}</span> of {SCHOOLS.length}
         </p>
-        <ExportTargetList schools={SCHOOLS.filter((sc) => statuses[sc.name] === "Applying")} userName={userName} />
+        {demo ? (
+          <DisabledAction label="Export my list" reason="Export is off in sample mode. Create an account to export your own school list." />
+        ) : (
+          <ExportTargetList schools={SCHOOLS.filter((sc) => statuses[sc.name] === "Applying")} userName={userName} />
+        )}
       </div>
 
       {filtered.length === 0 ? (
@@ -229,13 +237,24 @@ export default function SchoolList({
                   {school.avgMcat === null ? <span style={{ color: "var(--text-muted)" }}>Not reported</span> : school.avgMcat}
                 </p>
                 <div className="col-span-2 md:col-span-1">
-                  <SchoolActions
-                    school={school}
-                    status={statuses[school.name] ?? null}
-                    gpa={gpa !== "" && !isNaN(gpaNum) ? gpaNum : null}
-                    mcat={mcat !== "" && !isNaN(mcatNum) ? mcatNum : null}
-                    clinicalHours={clinicalHours}
-                  />
+                  {demo ? (
+                    <div className="flex items-center gap-2 md:justify-end flex-wrap">
+                      {statuses[school.name] && <span className="badge">{statuses[school.name]}</span>}
+                      <DisabledAction
+                        label={statuses[school.name] ? "Change" : "Add"}
+                        reason="Your school list is saved to an account, so it is off in sample mode."
+                        ariaLabel={`${statuses[school.name] ? "Change" : "Add"} ${school.name}`}
+                      />
+                    </div>
+                  ) : (
+                    <SchoolActions
+                      school={school}
+                      status={statuses[school.name] ?? null}
+                      gpa={gpa !== "" && !isNaN(gpaNum) ? gpaNum : null}
+                      mcat={mcat !== "" && !isNaN(mcatNum) ? mcatNum : null}
+                      clinicalHours={clinicalHours}
+                    />
+                  )}
                 </div>
               </li>
             );

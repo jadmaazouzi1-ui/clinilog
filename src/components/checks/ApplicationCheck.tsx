@@ -4,12 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Finding, Severity } from "@/lib/checks";
+import DisabledAction, { DEMO_REASONS } from "@/components/demo/DisabledAction";
 
 const LABEL: Record<Severity, string> = { important: "Important", heads_up: "Heads up", note: "Note" };
 const BADGE: Record<Severity, string> = { important: "badge badge-danger", heads_up: "badge badge-warning", note: "badge" };
 
 /** At most 3 findings, already filtered and ordered on the server. */
-export default function ApplicationCheck({ findings }: { findings: Finding[] }) {
+/** readOnly (sample mode): links still work, dismissing is shown but off. */
+export default function ApplicationCheck({ findings, readOnly = false }: { findings: Finding[]; readOnly?: boolean }) {
   const router = useRouter();
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
@@ -61,15 +63,24 @@ export default function ApplicationCheck({ findings }: { findings: Finding[] }) 
                 <div className="flex items-center gap-x-4 gap-y-1 flex-wrap" style={{ marginTop: "var(--sp-1)" }}>
                   {f.href && (
                     <Link href={f.href} className="link text-sm">
-                      {f.href.startsWith("/dashboard/new") ? "Log hours" : f.href.includes("/edit") ? "Edit entry" : "See entries"}
+                      {linkLabel(f.href)}
                     </Link>
                   )}
-                  <button type="button" className="btn btn-sm btn-ghost" style={{ color: "var(--text-muted)" }} onClick={() => dismiss(f.key, "30d")}>
-                    Hide for 30 days
-                  </button>
-                  <button type="button" className="btn btn-sm btn-ghost" style={{ color: "var(--text-muted)" }} onClick={() => dismiss(f.key, "permanent")}>
-                    Not relevant to me
-                  </button>
+                  {readOnly ? (
+                    <>
+                      <DisabledAction label="Hide for 30 days" reason={DEMO_REASONS.dismiss} className="btn btn-sm btn-ghost" />
+                      <DisabledAction label="Not relevant to me" reason={DEMO_REASONS.dismiss} className="btn btn-sm btn-ghost" />
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" className="btn btn-sm btn-ghost" style={{ color: "var(--text-muted)" }} onClick={() => dismiss(f.key, "30d")}>
+                        Hide for 30 days
+                      </button>
+                      <button type="button" className="btn btn-sm btn-ghost" style={{ color: "var(--text-muted)" }} onClick={() => dismiss(f.key, "permanent")}>
+                        Not relevant to me
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             </li>
@@ -79,4 +90,11 @@ export default function ApplicationCheck({ findings }: { findings: Finding[] }) 
       {error && <p className="field-error" role="status">{error}</p>}
     </section>
   );
+}
+
+function linkLabel(href: string): string {
+  if (href.endsWith("/new")) return "Log hours";
+  if (href.includes("/edit")) return "Edit entry";
+  if (/^\/demo\/experiences\/[^/]+$/.test(href)) return "Open entry";
+  return "See entries";
 }

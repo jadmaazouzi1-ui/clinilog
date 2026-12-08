@@ -32,8 +32,11 @@ export async function POST(request: Request) {
   const ip = await checkAuthRateLimit(supabase, `ip:${clientIpFrom(request.headers)}`, "pageview_ip", 2000, 86400);
   if (!ip.allowed) return NextResponse.json({ ok: true });
 
+  // Sample mode views and events are counted without an account, even when
+  // someone signed in opens the sample.
+  const isDemo = path === "/demo" || path.startsWith("/demo/");
   await supabase.from("page_visits").insert({
-    user_id: user?.id ?? null,
+    user_id: isDemo ? null : user?.id ?? null,
     path,
   });
 

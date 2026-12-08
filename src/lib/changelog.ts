@@ -11,6 +11,12 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-07",
+    title: "A sample dashboard to try first",
+    body: "See how ClinicLog MD works before you sign up. The sample dashboard shows a fictional student's hours, benchmarks, path and school list, with example AI results. You can try the Log hours form there; nothing is saved.",
+    tags: ["Help"],
+  },
+  {
+    date: "2026-12-07",
     title: "Contact support without an account",
     body: "A new Contact page lets anyone send a message about a bug, an account or billing question, a data or privacy request, or feedback, with no account needed. You get a confirmation email. The support address is on the Contact page and in every email we send.",
     tags: ["Help"],

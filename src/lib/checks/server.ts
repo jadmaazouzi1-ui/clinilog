@@ -1,7 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Experience } from "../types";
-import { computeFindings, visibleFindings, type CheckBreak, type CheckEntry, type Dismissal, type Finding } from "./index";
+import { computeFindings, toCheckEntries, visibleFindings, type CheckBreak, type Dismissal, type Finding } from "./index";
+
+export { toCheckEntries };
 import type { ReminderPrefs } from "./reminder";
 
 export interface ChecksContext {
@@ -12,19 +14,6 @@ export interface ChecksContext {
   prefs: ReminderPrefs | null;
 }
 
-export function toCheckEntries(experiences: Experience[]): CheckEntry[] {
-  return experiences.map((e) => ({
-    id: e.id,
-    title: e.title,
-    organization: e.organization,
-    type: e.type,
-    start_date: e.start_date,
-    end_date: e.end_date,
-    hours: Number(e.hours),
-    hasDescription: !!e.description && e.description.trim().length > 0,
-    updated_at: e.updated_at ?? e.created_at,
-  }));
-}
 
 /**
  * Everything the dashboard needs for the Application check, read under the

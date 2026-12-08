@@ -191,6 +191,7 @@ export default function HelpCenter() {
             <Link href="/terms" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Terms</Link>
             <Link href="/changelog" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Changelog</Link>
             <Link href="/contact" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Contact support</Link>
+            <Link href="/demo" onClick={closeHelp} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>Sample dashboard</Link>
           </div>
           <p className="text-xs" style={{ color: "var(--text-muted)", marginTop: "var(--sp-1)" }}>
             Or email <a href={supportMailto({ subject: "ClinicLog MD support" })} style={{ color: "var(--text-muted)", textDecoration: "underline" }}>{SUPPORT_EMAIL}</a>.
