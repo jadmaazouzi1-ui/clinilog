@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { allowedPriceIds, appUrl, getStripe, priceIdFor } from "@/lib/billing/stripe";
 import { getEntitlements } from "@/lib/billing/entitlements";
+import { checkoutSessionParams } from "@/lib/billing/checkoutParams";
 import { checkUserRateLimit } from "@/lib/rateLimit";
 import { forbiddenOrigin, isSameOrigin, readJson, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
 
@@ -50,17 +51,9 @@ export async function POST(req: Request) {
     }
 
     const base = appUrl();
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      customer: customerId,
-      client_reference_id: user.id,
-      line_items: [{ price, quantity: 1 }],
-      allow_promotion_codes: true,
-      metadata: { user_id: user.id },
-      subscription_data: { metadata: { user_id: user.id } },
-      success_url: `${base}/profile?billing=success#billing`,
-      cancel_url: `${base}/pricing?checkout=cancelled`,
-    });
+    const session = await stripe.checkout.sessions.create(
+      checkoutSessionParams({ customerId, userId: user.id, price, baseUrl: base }),
+    );
     if (!session.url) throw new Error("no checkout url");
     return NextResponse.json({ url: session.url });
   } catch (err) {

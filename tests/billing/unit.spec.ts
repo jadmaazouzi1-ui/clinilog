@@ -3,6 +3,7 @@ import { checkStripeKey } from "../../src/lib/billing/keys";
 import { resolveEntitlements, planForStatus } from "../../src/lib/billing/resolve";
 import { EARLY_ACCESS, PAST_DUE_GRACE_DAYS, PLANS, nextMonthlyReset } from "../../src/lib/billing/plans";
 import { handleStripeEvent, subscriptionRef, type EventLike, type SubLike, type SubscriptionUpsert, type WebhookDeps } from "../../src/lib/billing/webhook";
+import { checkoutSessionParams } from "../../src/lib/billing/checkoutParams";
 
 // Pure billing logic: no Stripe, no database, no network.
 
@@ -172,5 +173,15 @@ test.describe("webhook", () => {
     const f = fakes({});
     expect(await handleStripeEvent(ev("evt_6", "charge.refunded", {}), f.deps)).toBe("ignored");
     expect(f.processed.has("evt_6")).toBe(true);
+  });
+});
+
+test.describe("checkout uses dynamic payment methods", () => {
+  test("no payment method types are hardcoded", () => {
+    const p = checkoutSessionParams({ customerId: "cus_1", userId: "user-1", price: "price_1", baseUrl: "https://www.cliniclogmd.com" });
+    expect(p).not.toHaveProperty("payment_method_types");
+    expect(p).not.toHaveProperty("payment_method_configuration");
+    expect(p.mode).toBe("subscription");
+    expect(p.line_items).toEqual([{ price: "price_1", quantity: 1 }]);
   });
 });

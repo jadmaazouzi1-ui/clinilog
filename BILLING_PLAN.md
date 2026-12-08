@@ -105,6 +105,11 @@ No row is ever deleted or locked by the database. On a gated page, a Free user s
 - One product, "ClinicLog MD Pro", with monthly and annual prices, created by `scripts/stripe-setup.ts`.
   - The script refuses to run on anything except an `sk_test_` key.
 - Checkout runs in subscription mode with promotion codes on. The founding coupon is attached to a promotion code, `FOUNDING`.
+- Checkout uses **dynamic payment methods**. The session sets no `payment_method_types` (see `src/lib/billing/checkoutParams.ts` and its unit test). Stripe shows card, Apple Pay, Google Pay and Link based on your Dashboard settings and the visitor's device and browser:
+  - Apple Pay shows in Safari on Apple devices with a card in Wallet.
+  - Google Pay shows in Chrome with a saved card.
+  - Link shows for customers who saved details with Link.
+  - Do not add `payment_method_types` to the session; it turns this off.
 - The webhook writes to `subscriptions` through the service role, and records every event in `processed_stripe_events` so replays do nothing.
 - **Status mapping:**
   - `active` and `trialing` count as Pro.
@@ -113,6 +118,20 @@ No row is ever deleted or locked by the database. On a gated page, a Free user s
 - **Guard rails:**
   - Billing code refuses to start unless `STRIPE_SECRET_KEY` starts with `sk_test_` or `ALLOW_LIVE_BILLING=true` is set.
   - A "Test mode" banner shows whenever the key is a test key.
+
+### Payment methods and Apple Pay: steps you do by hand (Stripe dashboard)
+
+Do these in test mode first, then again in live mode before launch. Payment method settings are separate for each mode.
+
+1. Go to **Settings > Payments > Payment methods**. Use the default configuration, the one Checkout uses.
+2. Turn on **Cards**, **Apple Pay**, **Google Pay** and **Link**. Leave methods you do not want off. You can add more later without changing code.
+3. **Apple Pay domain verification for `www.cliniclogmd.com`:**
+   - Go to **Settings > Payments > Payment method domains**, click **Add a new domain**, and enter `www.cliniclogmd.com`.
+   - Also add `cliniclogmd.com`, since the apex redirects to www.
+   - Hosted Stripe Checkout runs on `checkout.stripe.com`, so Apple Pay works there without hosting any file. Registering the domain lets Stripe enable Apple Pay if the app later uses Elements or embedded Checkout on our own pages.
+   - If Stripe ever asks for the verification file, it must be served at `https://www.cliniclogmd.com/.well-known/apple-developer-merchantid-domain-association`. Tell me and I will add it under `public/.well-known/`.
+   - Check that the domain shows **Apple Pay: Enabled**.
+4. **Test:** open Pricing on an iPhone in Safari with a card in Wallet, and in Chrome on Android or desktop with a saved card. Start checkout. Expect the Apple Pay or Google Pay button above the card form. In test mode Apple Pay uses your real Wallet card but no charge is made.
 
 ### Customer Portal: steps you do by hand (Stripe dashboard, test mode)
 
@@ -252,9 +271,9 @@ Do not do any of this until every item is settled. None of it has been done.
 2. Decide prices, refund policy, student discount and the early-access end date.
 3. Activate the Stripe account (business details, bank account) in the Stripe dashboard yourself.
 4. Decide on Stripe Tax and turn it on in Checkout if you use it.
-5. Create the live product, prices, coupon and Customer Portal settings in live mode.
+5. Create the live product, prices, coupon and Customer Portal settings in live mode, and repeat the payment methods and Apple Pay domain steps in live mode.
 6. Put the live keys and live price ids **only in Netlify's environment settings**, never in git or `.env.example`, and set `ALLOW_LIVE_BILLING=true` there.
-7. Create the live webhook endpoint `https://cliniclogmd.com/api/stripe/webhook` with the same events, and put its secret in Netlify.
+7. Create the live webhook endpoint `https://www.cliniclogmd.com/api/stripe/webhook` (use www: the apex redirects, and Stripe does not follow redirects) with the same events, and put its secret in Netlify.
 8. Consider the paid Gemini tier and update the Privacy Policy AI section if you switch.
 9. Make one real small charge on your own card, check the app shows Pro, then refund it yourself in the Stripe dashboard.
 
