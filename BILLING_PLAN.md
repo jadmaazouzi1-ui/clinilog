@@ -202,8 +202,28 @@ Stripe shows a support address on Checkout, receipts, invoices and the Customer 
 5. **Fixed: duplicate customers.** A double click could create two Stripe customers. Customer creation now uses an idempotency key.
 6. **Fixed: a customer deleted in the Dashboard broke Checkout and the Portal.** Checkout now creates a new customer when the stored one is deleted. The Portal returns the "no billing account yet" message instead of an error.
 7. **Dashboard step: retries and failed-payment emails** (see below). Without them, the length of `past_due` and whether the customer is told depend on Stripe's defaults.
-8. **Not changed, low risk: Pro tables can be written through the Supabase API directly.** RLS allows people to write their own rows, so a Free user with their own session token could add rows to a Pro tracker without the UI. It is only their own data and the pages stay gated. Closing it needs RLS policies that read the plan. Worth doing before live mode if Pro features ever unlock anything beyond the person's own records.
-9. **Not changed: the webhook does not check that a subscription's price is one of ours.** Only this app creates subscriptions, and checking would cut off subscribers on an older price after a price change. Revisit if other products are ever added to the account.
+8. **Fixed: Pro tables could be written through the Supabase API directly.** Migration `20261208150000_pro_write_guard.sql` adds `public.has_pro_access()`, which mirrors `resolve.ts` (paid, 7-day past_due grace, early access). Restrictive policies require it for inserts and updates on `fee_waivers`, `gap_year_data`, `recommendations`, `interviews` and `waitlist_updates`. A trigger on `school_applications` blocks only the Pro secondary-essay fields, so the free school list keeps working. Reads and deletes stay open. The check is off until `private.app_config` has `billing_enforced = true`; the app sets it the first time a checkout starts or a verified webhook arrives, so it matches the app's "billing off" rule. **If you change `EARLY_ACCESS` or `PAST_DUE_GRACE_DAYS` in `plans.ts`, change the same values in `public.has_pro_access()`.** If you ever remove the Stripe key again after billing went live, run `delete from private.app_config where key = 'billing_enforced';` so the database matches the app.
+9. **Fixed: the webhook now syncs only Pro subscriptions.** A subscription counts when one of its prices is a current `STRIPE_PRICE_PRO_*` price, or its product has metadata `cliniclog_key=pro` (so subscribers on an older Pro price keep Pro after a price change). Anything else is recorded and ignored (`not_pro_product`).
+
+### Stripe test mode: done on 8 Dec 2026 (sandbox `ClinicLogMD sandbox`)
+
+Done through the Dashboard and the Workbench shell, with the same metadata and lookup keys `scripts/stripe-setup.ts` uses, so rerunning the script finds them and creates nothing new.
+
+| Item | Value |
+|---|---|
+| Product "ClinicLog MD Pro" (`cliniclog_key=pro`) | `prod_Vm5CrGUvaBZa00` |
+| Monthly $6 (`cliniclog_pro_monthly`) | `price_1UkX2ORrje4DUJCCvQEETh84` |
+| Yearly $48 (`cliniclog_pro_annual`) | `price_1UkX2URrje4DUJCC7RFsBUrU` |
+| Coupon `cliniclog-founding` | 50% off for 12 months, 100 uses |
+| Promotion code | `FOUNDING` |
+| Customer Portal configuration (default) | `bpc_1UkX3bRrje4DUJCCnEx5OvuE` |
+| Webhook destination `cliniclogmd-production` | `https://www.cliniclogmd.com/api/stripe/webhook`, 6 events, snapshot payloads, API `2026-11-18.endive` |
+| Payment method domains | `www.cliniclogmd.com` and `cliniclogmd.com`, Apple Pay active |
+| Payment methods | Cards, Apple Pay, Google Pay (turned on), Link |
+| Customer emails | Receipts for successful payments and refunds turned on; failed payment and expiring card emails were already on |
+| Retries | Already set to cancel the subscription when all retries fail |
+
+Still to do by hand: copy the webhook signing secret and the test secret key into Netlify (see Environment variables), and add the public business details once the account is activated (Stripe requires activation for that page).
 
 ### Failed payments: steps you do by hand (Stripe dashboard, test mode, then live)
 

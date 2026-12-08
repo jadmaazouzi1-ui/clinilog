@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { allowedPriceIds, appUrl, getStripe, priceIdFor } from "@/lib/billing/stripe";
 import { getEntitlements } from "@/lib/billing/entitlements";
 import { checkoutSessionParams } from "@/lib/billing/checkoutParams";
+import { markBillingEnforced } from "@/lib/billing/enforce";
 import { checkUserRateLimit } from "@/lib/rateLimit";
 import { forbiddenOrigin, isSameOrigin, readJson, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
 
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Upgrading is not available yet." }, { status: 503 });
   }
   if (!allowedPriceIds().includes(price)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  await markBillingEnforced(admin);
 
   const limit = await checkUserRateLimit(supabase, "billing");
   if (!limit.allowed) return tooManyRequests("Too many attempts today. Please try again tomorrow.", secondsUntilUtcMidnight());

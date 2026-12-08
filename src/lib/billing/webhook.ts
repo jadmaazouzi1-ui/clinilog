@@ -9,7 +9,13 @@ export interface SubLike {
   metadata?: Record<string, string> | null;
   cancel_at_period_end: boolean;
   cancel_at?: number | null;
-  items: { data: { price: { id: string }; current_period_start?: number; current_period_end?: number }[] };
+  items: {
+    data: {
+      price: { id: string; product?: string | { id: string; metadata?: Record<string, string> | null } | null };
+      current_period_start?: number;
+      current_period_end?: number;
+    }[];
+  };
 }
 
 export interface EventLike {
@@ -38,6 +44,8 @@ export interface WebhookDeps {
   userIdForCustomer(customerId: string): Promise<string | null>;
   currentRow(userId: string): Promise<{ stripe_subscription_id: string | null; status: string | null } | null>;
   upsert(row: SubscriptionUpsert): Promise<void>;
+  /** Price ids from env (STRIPE_PRICE_PRO_*). */
+  allowedPriceIds(): string[];
 }
 
 export const HANDLED_EVENTS = new Set([
@@ -83,6 +91,20 @@ export function subscriptionRef(event: EventLike): { subscriptionId: string | nu
   }
 }
 
+/**
+ * True when the subscription is for ClinicLog MD Pro: one of its prices is a
+ * current Pro price from env, or its product carries metadata
+ * cliniclog_key=pro (set by scripts/stripe-setup.ts). The product check keeps
+ * subscribers on an older Pro price after a price change.
+ */
+export function isProSubscription(sub: SubLike, allowedPriceIds: string[]): boolean {
+  return sub.items.data.some((item) => {
+    if (allowedPriceIds.includes(item.price.id)) return true;
+    const product = item.price.product;
+    return !!product && typeof product === "object" && product.metadata?.cliniclog_key === "pro";
+  });
+}
+
 export function toRow(sub: SubLike, userId: string, now = new Date()): SubscriptionUpsert {
   const ends = sub.items.data.map((i) => i.current_period_end ?? 0).filter(Boolean);
   const periodEnd = ends.length ? Math.max(...ends) : null;
@@ -102,7 +124,7 @@ export function toRow(sub: SubLike, userId: string, now = new Date()): Subscript
   };
 }
 
-export type WebhookOutcome = "duplicate" | "ignored" | "synced" | "skipped_stale" | "no_user";
+export type WebhookOutcome = "duplicate" | "ignored" | "synced" | "skipped_stale" | "no_user" | "not_pro_product";
 
 /**
  * Handles one verified event. Replays of an event id do nothing. Every
@@ -125,6 +147,11 @@ export async function handleStripeEvent(event: EventLike, deps: WebhookDeps): Pr
   }
 
   const sub = await deps.retrieveSubscription(ref.subscriptionId);
+  if (!isProSubscription(sub, deps.allowedPriceIds())) {
+    // Some other product on the same Stripe account: never grants Pro.
+    await deps.markProcessed(event.id, event.type);
+    return "not_pro_product";
+  }
   const customerId = idOf(sub.customer);
   const userId = ref.userId ?? sub.metadata?.user_id ?? (customerId ? await deps.userIdForCustomer(customerId) : null);
   if (!userId || !customerId) {

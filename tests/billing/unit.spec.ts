@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { checkStripeKey } from "../../src/lib/billing/keys";
 import { resolveEntitlements, planForStatus } from "../../src/lib/billing/resolve";
 import { EARLY_ACCESS, PAST_DUE_GRACE_DAYS, PLANS, nextMonthlyReset } from "../../src/lib/billing/plans";
-import { handleStripeEvent, subscriptionRef, type EventLike, type SubLike, type SubscriptionUpsert, type WebhookDeps } from "../../src/lib/billing/webhook";
+import { handleStripeEvent, isProSubscription, subscriptionRef, type EventLike, type SubLike, type SubscriptionUpsert, type WebhookDeps } from "../../src/lib/billing/webhook";
 import { checkoutSessionParams } from "../../src/lib/billing/checkoutParams";
 
 // Pure billing logic: no Stripe, no database, no network.
@@ -103,6 +103,7 @@ function fakes(subs: Record<string, SubLike>, rows: Record<string, { stripe_subs
   const upserts: SubscriptionUpsert[] = [];
   let failUpsert = false;
   const deps: WebhookDeps = {
+    allowedPriceIds: () => ["price_m", "price_y"],
     async alreadyProcessed(id) { return processed.has(id); },
     async markProcessed(id) { processed.add(id); },
     async retrieveSubscription(id) { return subs[id]; },
@@ -180,6 +181,18 @@ test.describe("webhook", () => {
     const f = fakes({ s: subOf("s", "active", { metadata: {} }) });
     expect(await handleStripeEvent(ev("evt_5", "customer.subscription.updated", { id: "s", metadata: {} }), f.deps)).toBe("synced");
     expect(f.upserts[0].user_id).toBe("user-1");
+  });
+
+  test("only Pro subscriptions are synced: current prices or the Pro product on an older price", async () => {
+    const other = subOf("o", "active", { items: { data: [{ price: { id: "price_other", product: { id: "prod_x", metadata: {} } }, current_period_end: 1_800_000_000 }] } });
+    const f = fakes({ o: other });
+    expect(await handleStripeEvent(ev("evt_8", "customer.subscription.updated", { id: "o", metadata: { user_id: "user-1" } }), f.deps)).toBe("not_pro_product");
+    expect(f.upserts).toHaveLength(0);
+
+    const oldPrice = { items: { data: [{ price: { id: "price_2025", product: { id: "prod_pro", metadata: { cliniclog_key: "pro" } } } }] } } as unknown as SubLike;
+    expect(isProSubscription(oldPrice, ["price_m"])).toBe(true);
+    expect(isProSubscription({ items: { data: [{ price: { id: "price_m", product: "prod_pro" } }] } } as unknown as SubLike, ["price_m"])).toBe(true);
+    expect(isProSubscription({ items: { data: [{ price: { id: "price_z", product: "prod_pro" } }] } } as unknown as SubLike, ["price_m"])).toBe(false);
   });
 
   test("unrelated event types are recorded and ignored", async () => {

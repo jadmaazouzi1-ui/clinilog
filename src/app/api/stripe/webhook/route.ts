@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { getStripe, isStripeTestMode } from "@/lib/billing/stripe";
+import { allowedPriceIds, getStripe, isStripeTestMode } from "@/lib/billing/stripe";
+import { markBillingEnforced } from "@/lib/billing/enforce";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { handleStripeEvent, type SubLike, type WebhookDeps } from "@/lib/billing/webhook";
 
@@ -42,6 +43,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true, outcome: "ignored" });
   }
 
+  await markBillingEnforced(admin);
+
   const deps: WebhookDeps = {
     async alreadyProcessed(id) {
       const { data, error } = await admin.from("processed_stripe_events").select("id").eq("id", id).maybeSingle();
@@ -53,7 +56,8 @@ export async function POST(req: Request) {
       if (error) throw new Error(`mark ${error.code}`);
     },
     async retrieveSubscription(id) {
-      return (await stripe.subscriptions.retrieve(id)) as unknown as SubLike;
+      // The product is expanded so the webhook can tell a Pro subscription from any other product.
+      return (await stripe.subscriptions.retrieve(id, { expand: ["items.data.price.product"] })) as unknown as SubLike;
     },
     async userIdForCustomer(customerId) {
       const { data } = await admin.from("subscriptions").select("user_id").eq("stripe_customer_id", customerId).maybeSingle();
@@ -63,6 +67,7 @@ export async function POST(req: Request) {
       const { data } = await admin.from("subscriptions").select("stripe_subscription_id, status").eq("user_id", userId).maybeSingle();
       return data ?? null;
     },
+    allowedPriceIds,
     async upsert(row) {
       const { error } = await admin.from("subscriptions").upsert(row, { onConflict: "user_id" });
       if (error) throw new Error(`upsert ${error.code}`);
