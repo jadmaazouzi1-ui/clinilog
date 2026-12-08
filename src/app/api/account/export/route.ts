@@ -25,6 +25,8 @@ const TABLES = [
   "tour_progress",
   "notification_prefs",
   "notification_log",
+  "digest_prefs",
+  "digest_sends",
   "user_breaks",
   "finding_dismissals",
   "subscriptions",

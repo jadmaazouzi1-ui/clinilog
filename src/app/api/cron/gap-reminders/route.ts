@@ -10,8 +10,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Daily gap reminders (vercel.json, 22:00 UTC: 5 pm Eastern in winter, 6 pm
- * in summer). Opt-in only. Every rule lives in lib/checks; this file only
+ * Daily gap reminders, run by the Netlify scheduled function
+ * netlify/functions/gap-reminders-daily.mts at 22:00 UTC (5 pm Eastern in
+ * winter, 6 pm in summer). Skipped for anyone whose weekly digest is on: the
+ * digest carries the same nudge, so nobody gets both in one week. Opt-in only. Every rule lives in lib/checks; this file only
  * reads and writes. The service role key is used here, server-side, and is
  * never logged or sent to a browser.
  *
@@ -35,13 +37,17 @@ export async function GET(request: Request) {
 
   async function loadUser(prefs: ReminderPrefs & { user_id: string }): Promise<CandidateUser> {
     const id = prefs.user_id;
-    const [auth, profile, entries, breaks, log] = await Promise.all([
+    const [auth, profile, entries, breaks, log, digest] = await Promise.all([
       admin.auth.admin.getUserById(id),
       admin.from("profiles").select("graduation_year, amcas_target_date").eq("id", id).maybeSingle(),
       admin.from("experiences").select("id, title, organization, type, start_date, end_date, hours, description, updated_at, created_at").eq("user_id", id),
       admin.from("user_breaks").select("start_date, end_date").eq("user_id", id),
       admin.from("notification_log").select("kind, sent_at, status").eq("user_id", id).eq("kind", REMINDER_KIND).gte("sent_at", since),
+      admin.from("digest_prefs").select("enabled, sunset_at, unsubscribed_at").eq("user_id", id).maybeSingle(),
     ]);
+    // No row means the digest defaults: on.
+    const d = digest.data;
+    const digestActive = digest.error ? false : !d || (!!d.enabled && !d.sunset_at && !d.unsubscribed_at);
     const u = auth.data.user;
     return {
       userId: id,
@@ -65,6 +71,7 @@ export async function GET(request: Request) {
       })),
       breaks: breaks.data ?? [],
       log: (log.data ?? []) as LogRow[],
+      digestActive,
     };
   }
 

@@ -35,10 +35,11 @@ export function button(href: string, label: string): string {
  * The full document. `footer` is trusted HTML built by the caller (it holds
  * the unsubscribe links); everything user-derived must be escaped first.
  */
-export function emailShell({ eyebrow, title, body, footer }: { eyebrow: string; title: string; body: string; footer: string }): string {
+export function emailShell({ eyebrow, title, body, footer, preheader }: { eyebrow: string; title: string; body: string; footer: string; preheader?: string }): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
 <style>@media (prefers-color-scheme: dark){.cl-page{background:${P.black}!important}.cl-name{color:${P.cream}!important}.cl-card{background:${P.ink}!important;border-color:${P.night400}!important}.cl-card p,.cl-card h1,.cl-card td{color:${P.cream}!important}.cl-eyebrow,.cl-card .cl-muted{color:${P.creamMuted}!important}.cl-foot,.cl-foot a{color:${P.creamMuted}!important}}</style></head>
 <body class="cl-page" style="margin:0;background:${P.paper};font-family:${FONT};color:${EMAIL.text}">
+${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(preheader)}</div>` : ""}
 <div style="max-width:520px;margin:0 auto;padding:32px 24px">
 <p class="cl-name" style="margin:0 0 16px;font-size:15px;font-weight:600;color:${EMAIL.text}"><img src="${SITE}/icon-192.png" width="20" height="20" alt="" style="display:inline-block;vertical-align:-4px;border:0;margin-right:8px">ClinicLog MD</p>
 <div class="cl-card" style="background:${P.white};border:1px solid ${EMAIL.hairline};border-radius:6px;padding:24px">

@@ -40,6 +40,8 @@ What ClinicLog MD actually collects, where it goes, and how long it stays. Writt
 | Sign-in and password-reset attempt counters keyed by IP address or by email address | `auth_rate_limits` | Raw IP addresses and email addresses as keys. Rows are reset in place but never deleted (`supabase/migrations/20261028020000_rate_limit_secret_hash.sql`). |
 | Email send log: kind, day, status | `notification_log` | |
 | Reminder preferences, unsubscribe time | `notification_prefs`, `profiles.digest_opt_out` | |
+| Weekly summary schedule (on/off, day, hour, time zone), pause state, ignored count | `digest_prefs` (own row, RLS) | Time zone also in auth user metadata from sign-up |
+| Weekly summary sends (week, status, Resend id, error code) | `digest_sends` (server writes, own rows readable) | |
 | Server request logs (IP address, path, user agent, time) | Netlify | Kept by Netlify under its own policy. The app does not read them. |
 
 ### Cookies and browser storage
@@ -84,7 +86,7 @@ Full name and undergraduate school were removed from every prompt on 21 Nov 2026
 - Only paid services may be offered to users in the EEA, Switzerland or the UK.
 
 ### 2b. Email content
-- Weekly summary (`src/app/api/cron/weekly-digest/route.ts`): hours and number of entries logged that week. Sent to users who logged in the last 30 days and have not opted out. On by default.
+- Weekly summary (`src/app/api/cron/weekly-digest/route.ts`, rules in `src/lib/digest/`), updated 7 Dec 2026. Uses only: entry category, hours, start and end dates, logged date, and whether a description exists (yes/no); graduation year and AMCAS target date; account creation date; last sign-in, last page visit and last entry date (to pause after 4 ignored summaries); and the schedule in `digest_prefs`. The email shows hours and entries this week, totals, benchmark progress, one next step and a streak. Never descriptions, reflections, titles, organizations or any free text. On by default, sent at the user's chosen local day and hour (default Sunday 6 PM). Gap reminders are skipped while the summary is on. One-click unsubscribe (RFC 8058) without sign-in.
 - Gap reminders (`src/lib/checks/reminder.ts`, `src/app/api/cron/gap-reminders/route.ts`): off unless the user turns them on. Content includes entry titles, dates and totals, never descriptions.
 - Both carry a one-click unsubscribe (`src/app/api/unsubscribe/route.ts`).
 - Both are scheduled in `vercel.json`, which Netlify does not read; whether they are currently sending is unconfirmed (flagged separately).

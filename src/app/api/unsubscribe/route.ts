@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createClient as createAdminClient, type SupabaseClient } from "@supabase/supabase-js";
 import { verifyUnsubscribeToken } from "@/lib/unsubscribe";
 import { EMAIL_STYLE, PAGE_BUTTON, brandPage } from "@/lib/emailBrand";
 
@@ -13,6 +13,17 @@ function page(body: string, status = 200) {
 }
 
 type Purpose = "digest" | "reminders";
+
+/**
+ * Takes effect at once: the hourly run reads digest_prefs before every send.
+ * profiles.digest_opt_out is kept in step for anything still reading it.
+ */
+async function unsubscribeDigest(admin: SupabaseClient, id: string) {
+  const now = new Date().toISOString();
+  const prefs = await admin.from("digest_prefs").upsert({ user_id: id, enabled: false, unsubscribed_at: now, updated_at: now }, { onConflict: "user_id" });
+  if (prefs.error) return prefs;
+  return admin.from("profiles").update({ digest_opt_out: true }).eq("id", id);
+}
 
 const COPY: Record<Purpose, { ask: string; detail: string; done: string }> = {
   digest: {
@@ -65,7 +76,7 @@ export async function POST(request: Request) {
           { user_id: id, reminders_enabled: false, unsubscribed_at: new Date().toISOString(), updated_at: new Date().toISOString() },
           { onConflict: "user_id" }
         )
-      : await admin.from("profiles").update({ digest_opt_out: true }).eq("id", id);
+      : await unsubscribeDigest(admin, id);
   if (error) {
     console.error("[unsubscribe]", error.message);
     return page(`<h1 style="font-size:21px">Something went wrong</h1><p>Please try again.</p>`, 500);

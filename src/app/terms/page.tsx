@@ -81,6 +81,7 @@ export default function TermsPage() {
           <li><strong>No guarantee.</strong> Using ClinicLog MD does not guarantee an interview, an acceptance or a match. Checks, benchmarks and scores in the app are planning aids, not requirements set by any school.</li>
           <li><strong>Not an application service.</strong> ClinicLog MD does not submit anything to AMCAS, AACOMAS or any school for you.</li>
           <li><strong>Not a medical record.</strong> It is not covered by HIPAA and must not hold patient information.</li>
+          <li><strong>Emails.</strong> We send account emails you ask for, such as sign-up confirmation and password resets. We also send a weekly summary of your hours, on by default. You can change its day and time or turn it off in Profile, or unsubscribe with one click from any summary, without signing in. Optional gap reminders are off unless you turn them on.</li>
         </ul>
       </Section>
 

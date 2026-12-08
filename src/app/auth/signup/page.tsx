@@ -9,6 +9,8 @@ import { checkAuthRateLimit, clientIpFrom } from "@/lib/rateLimit";
 import { REFERRAL_COOKIE } from "@/lib/referral";
 import { checkSignupEmail } from "@/lib/signupEmail";
 import { authOrigin } from "@/lib/authOrigin";
+import { isValidTimezone } from "@/lib/digest/time";
+import TimezoneField from "@/components/auth/TimezoneField";
 
 export const metadata = {
   description: "Create a ClinicLog MD account to log clinical hours and track your pre-med progress.",
@@ -39,6 +41,8 @@ export default async function SignupPage({
       .slice(0, 12);
     const name = String(formData.get("name") ?? "").trim().slice(0, 100);
     const password = String(formData.get("password") ?? "");
+    const tzRaw = String(formData.get("timezone") ?? "").slice(0, 64);
+    const timezone = isValidTimezone(tzRaw) ? tzRaw : null;
 
     // Honeypot: a field people never see. Bots that fill every input get the
     // normal "check your email" page and no account is created.
@@ -85,6 +89,8 @@ export default async function SignupPage({
           // Copied to profiles.legal_version, with the time, by the
           // handle_new_user() trigger when the account is created.
           legal_version: LEGAL_VERSION,
+          // Only used to send the weekly summary at the right local time.
+          ...(timezone ? { timezone } : {}),
         },
       },
     });
@@ -130,6 +136,7 @@ export default async function SignupPage({
       )}
       <form action={signup} style={{ display: "grid", gap: "var(--sp-3)" }}>
         <input type="hidden" name="referral_code" value={refCode} />
+        <TimezoneField />
         <div>
           <label htmlFor="name" className="label">Full name</label>
           <input id="name" name="name" type="text" required autoComplete="name" className="field" />
@@ -171,6 +178,10 @@ export default async function SignupPage({
             the <Link href="/privacy" className="link" target="_blank">Privacy Policy</Link>.
           </span>
         </label>
+        <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+          We email you a short weekly summary of your hours on Sundays at 6 PM your time. Turn it off or change the day
+          any time in Profile, or with the link in any summary.
+        </p>
         <button type="submit" className="btn btn-primary btn-block">Create account</button>
       </form>
     </AuthFrame>

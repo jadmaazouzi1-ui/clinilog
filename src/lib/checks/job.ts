@@ -14,6 +14,11 @@ export interface CandidateUser {
   entries: (CheckEntry & { created_at: string })[];
   breaks: CheckBreak[];
   log: LogRow[];
+  /**
+   * The weekly digest is on for this user. Its next step already covers a
+   * gap in logging, so the separate reminder is merged into it and skipped.
+   */
+  digestActive?: boolean;
 }
 
 export interface JobDeps {
@@ -45,6 +50,10 @@ export async function runReminderJob(deps: JobDeps, now: Date, batchSize = 100):
     for (const u of batch) {
       result.checked++;
       try {
+        if (u.digestActive) {
+          skip("merged_into_digest");
+          continue;
+        }
         const decision = decideReminder({
           prefs: u.prefs,
           emailConfirmed: u.emailConfirmed && !!u.email,

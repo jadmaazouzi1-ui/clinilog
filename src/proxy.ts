@@ -94,7 +94,9 @@ export async function proxy(request: NextRequest) {
   // API routes authenticate themselves and must answer 401 JSON, not an HTML
   // redirect, so the proxy leaves them alone.
   const isApi = path.startsWith("/api/");
-  const isPublic = PUBLIC_EXACT.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+  // The email preview exists only in development; the page itself 404s in production.
+  const isDevOnly = isDev && path === "/dev/email-preview";
+  const isPublic = isDevOnly || PUBLIC_EXACT.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
   const isProtected = !isPublic && !isApi;
 
   if (!user && isProtected) {

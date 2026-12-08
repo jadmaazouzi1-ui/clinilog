@@ -198,7 +198,7 @@ export const HELP_ANSWERS: HelpAnswer[] = [
   { q: "What happens to my data if I go back to Free?", a: "Nothing is deleted. You can still read, delete and download everything. Adding and editing in the Pro trackers needs Pro." },
   { q: "Where are my invoices?", a: "Open Profile, then Plan and billing, then Manage billing. Stripe lists every invoice there." },
   { q: "Can I write about patients?", a: "Write about what you did and learned, never who the patient was. Leave out names, dates of birth, room numbers and anything else that could identify someone." },
-  { q: "How do I stop the weekly email?", a: "Turn off Weekly summary on Profile, or use the link at the bottom of any summary." },
+  { q: "How do I stop or move the weekly email?", a: "Open Profile, then Emails, reminders and breaks. Turn off Weekly summary, or pick another day, time or time zone. The unsubscribe link at the bottom of any summary also works, without signing in." },
   { q: "Can I try it before signing up?", a: "Yes. The sample dashboard at cliniclogmd.com/demo shows the app with invented data for a fictional student. Nothing you do there is saved." },
   { q: "How do I contact support?", a: `Send a message at Contact (cliniclogmd.com/contact) or email ${SUPPORT_EMAIL}. You do not need to be signed in. Never include patient information or passwords.` },
   { q: "How do I ask for my data or ask you to delete it?", a: "Profile has Export my data and Delete account. For anything else, use Contact and choose Data or privacy request." },

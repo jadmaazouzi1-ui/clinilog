@@ -11,6 +11,12 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-07",
+    title: "A better weekly summary",
+    body: "The weekly email now shows your hours this week, your totals, progress against common benchmarks and one suggested next step. Choose the day, time and time zone in Profile; the default is Sunday at 6 PM. If you use gap reminders, they are folded into the summary so you never get two emails in one week.",
+    tags: ["Email"],
+  },
+  {
+    date: "2026-12-07",
     title: "A sample dashboard to try first",
     body: "See how ClinicLog MD works before you sign up. The sample dashboard shows a fictional student's hours, benchmarks, path and school list, with example AI results. You can try the Log hours form there; nothing is saved.",
     tags: ["Help"],

@@ -83,7 +83,8 @@ export default function PrivacyPage() {
           <li><strong>Usage counters:</strong> how many times a day you used an AI feature or an export, to enforce daily limits.</li>
           <li><strong>Abuse protection:</strong> counts of sign-in, sign-up and password reset attempts, AI requests, exports and page views, kept under your IP address (or, for password resets, your email address), to slow down password guessing and stop one network from overusing the service.</li>
           <li><strong>Error reports:</strong> when something breaks on our server, the error message, the page address without anything after the &ldquo;?&rdquo;, and the time. No cookies, form contents or account details.</li>
-          <li><strong>Email records:</strong> which emails we sent you and whether they went through.</li>
+          <li><strong>Email records:</strong> which emails we sent you and whether they went through, and for the weekly summary, the week it covered and how many in a row went by without you signing in, so we can pause it.</li>
+          <li><strong>Time zone:</strong> your device&apos;s time zone at sign-up, or the one you choose in Profile, used only to send the weekly summary at the right local time.</li>
           <li><strong>Referrals:</strong> if you signed up through a classmate&apos;s link, that link&apos;s code. Your classmate sees only a count of sign-ups, not who signed up.</li>
           <li><strong>Server logs:</strong> our host, Netlify, logs each request (IP address, page, browser type and time) under its own policy. We do not use these logs for anything but running the site.</li>
         </ul>
@@ -202,8 +203,15 @@ export default function PrivacyPage() {
           <li><strong>See and edit:</strong> everything you log is on its own page in the app. Edit or delete any entry at any time. Your details are on the Profile page.</li>
           <li><strong>Download:</strong> Profile, Privacy and data, Export my data gives you a JSON file of your profile, entries, school list, interviews, letters, trackers, reminder settings, breaks, tour progress, email records and referrals. You can also download your experiences as a PDF.</li>
           <li><strong>Delete your account:</strong> Profile, Privacy and data, Delete my account. It removes your account, all your entries and trackers, your feedback, your page view history and the password reset counter for your email right away.</li>
-          <li><strong>Weekly summary email:</strong> on by default. It goes out only in weeks when you add an entry. Turn it off on the Profile page or with the link in any summary.</li>
-          <li><strong>Gap reminders:</strong> off unless you turn them on in Profile. Every reminder has a link to turn reminders off.</li>
+          <li>
+            <strong>Weekly summary email:</strong> on by default, sent once a week (Sundays at 6 PM in your time zone unless
+            you choose another day and time in Profile). It holds counts and dates only: hours and entries this week, your
+            totals, progress against common benchmarks, one suggested next step and a streak if you have one. It never
+            includes your descriptions, reflections or anything about patients. If several summaries in a row go by with
+            no sign-in, visit or new entry, we pause it and send one last email saying so. Every summary has a one-click
+            unsubscribe link that works without signing in and takes effect right away, and you can turn it off in Profile.
+          </li>
+          <li><strong>Gap reminders:</strong> off unless you turn them on in Profile. While the weekly summary is on, the reminder is folded into it, so you never get both in one week. Every reminder has a link to turn reminders off.</li>
           <li><strong>AI features:</strong> optional. If you never use them, nothing is sent to Google.</li>
           <li><strong>Account emails</strong> such as sign-up confirmation and password reset are sent only when you ask for them.</li>
         </ul>

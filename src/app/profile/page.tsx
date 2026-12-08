@@ -6,7 +6,8 @@ import AppShell from "@/components/AppShell";
 import { Notice } from "@/components/ui";
 import ReferralPanel from "./ReferralPanel";
 import AccountData from "./AccountData";
-import WeeklySummaryToggle from "./WeeklySummaryToggle";
+import DigestSettings, { type DigestPrefsValue } from "./DigestSettings";
+import { DEFAULT_SEND_DAY, DEFAULT_SEND_HOUR, safeTimezone } from "@/lib/digest/time";
 import { LEGAL_VERSION } from "@/lib/legal";
 import HelpButton from "@/components/tour/HelpButton";
 import { ReminderSettings, BreakSettings } from "./ReminderSettings";
@@ -41,13 +42,21 @@ export default async function ProfilePage({
     .eq("id", user.id)
     .single();
 
-  const [referral, refCount, { data: expRows }, { data: notifPrefs }, { data: breakRows }] = await Promise.all([
+  const [referral, refCount, { data: expRows }, { data: notifPrefs }, { data: breakRows }, { data: digestRow }] = await Promise.all([
     ensureReferralCode(user.id),
     referralCount(user.id),
     supabase.from("experiences").select("*"),
     supabase.from("notification_prefs").select("reminders_enabled, gap_days, pause_in_breaks").eq("user_id", user.id).maybeSingle(),
     supabase.from("user_breaks").select("id, start_date, end_date").eq("user_id", user.id).order("start_date", { ascending: false }),
+    supabase.from("digest_prefs").select("enabled, send_day, send_hour, timezone, sunset_at, unsubscribed_at").eq("user_id", user.id).maybeSingle(),
   ]);
+  const digestPrefs: DigestPrefsValue = {
+    enabled: digestRow ? !!digestRow.enabled : !profile?.digest_opt_out,
+    send_day: digestRow?.send_day ?? DEFAULT_SEND_DAY,
+    send_hour: digestRow?.send_hour ?? DEFAULT_SEND_HOUR,
+    timezone: safeTimezone(digestRow?.timezone ?? user.user_metadata?.timezone),
+    paused: !!digestRow?.sunset_at,
+  };
   const experiences: Experience[] = (expRows ?? []) as Experience[];
 
   return (
@@ -316,8 +325,8 @@ export default async function ProfilePage({
           <BillingSection supabase={supabase} userId={user.id} justUpgraded={billing === "success"} />
         </Settings>
 
-        <Settings title="Emails, reminders and breaks" note="The weekly summary is on until you turn it off. Gap reminders are off unless you turn them on. Breaks pause the gap check." tour="reminders">
-          <WeeklySummaryToggle initialOn={!profile?.digest_opt_out} />
+        <Settings id="emails" title="Emails, reminders and breaks" note="The weekly summary is on until you turn it off, on Sundays at 6 PM in your time zone unless you choose another time. While it is on, gap reminders are folded into it. Breaks pause the gap check." tour="reminders">
+          <DigestSettings initial={digestPrefs} hasRow={!!digestRow} />
           <ReminderSettings initial={notifPrefs ?? null} />
           <BreakSettings initial={breakRows ?? []} />
         </Settings>
