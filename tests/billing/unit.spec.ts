@@ -3,7 +3,7 @@ import { checkStripeKey } from "../../src/lib/billing/keys";
 import { resolveEntitlements, planForStatus } from "../../src/lib/billing/resolve";
 import { EARLY_ACCESS, PAST_DUE_GRACE_DAYS, PLANS, nextMonthlyReset } from "../../src/lib/billing/plans";
 import { handleStripeEvent, isProSubscription, subscriptionRef, type EventLike, type SubLike, type SubscriptionUpsert, type WebhookDeps } from "../../src/lib/billing/webhook";
-import { checkoutSessionParams } from "../../src/lib/billing/checkoutParams";
+import { assertNoUnsafeTrial, checkoutSessionParams } from "../../src/lib/billing/checkoutParams";
 
 // Pure billing logic: no Stripe, no database, no network.
 
@@ -204,10 +204,30 @@ test.describe("webhook", () => {
 
 test.describe("checkout uses dynamic payment methods", () => {
   test("no payment method types are hardcoded", () => {
-    const p = checkoutSessionParams({ customerId: "cus_1", userId: "user-1", price: "price_1", baseUrl: "https://www.cliniclogmd.com" });
+    const p = checkoutSessionParams({ customerId: "cus_1", userId: "user-1", price: "price_1", baseUrl: "https://www.cliniclogmd.com", termsVersion: "2026-12-25", termsAcceptedAt: "2026-12-25T00:00:00.000Z" });
     expect(p).not.toHaveProperty("payment_method_types");
     expect(p).not.toHaveProperty("payment_method_configuration");
     expect(p.mode).toBe("subscription");
     expect(p.line_items).toEqual([{ price: "price_1", quantity: 1 }]);
   });
 });
+
+test.describe("checkout records consent and never starts a trial", () => {
+  const input = { customerId: "cus_1", userId: "user-1", price: "price_1", baseUrl: "https://www.cliniclogmd.com", termsVersion: "2026-12-25", termsAcceptedAt: "2026-12-25T00:00:00.000Z" };
+
+  test("the Terms version and time go on the session and the subscription", () => {
+    const p = checkoutSessionParams(input);
+    expect(p.metadata).toMatchObject({ terms_version: "2026-12-25", terms_accepted_at: "2026-12-25T00:00:00.000Z" });
+    expect(p.subscription_data?.metadata).toMatchObject({ terms_version: "2026-12-25" });
+    expect(p.subscription_data).not.toHaveProperty("trial_period_days");
+  });
+
+  test("a trial is refused unless TRIALS_ENABLED is true", () => {
+    const withTrial = { ...checkoutSessionParams(input), subscription_data: { trial_period_days: 7 } };
+    expect(() => assertNoUnsafeTrial(withTrial, {})).toThrow(/Trial configuration refused/);
+    expect(() => assertNoUnsafeTrial(withTrial, { TRIALS_ENABLED: "false" })).toThrow();
+    expect(assertNoUnsafeTrial(withTrial, { TRIALS_ENABLED: "true" })).toBe(withTrial);
+    expect(() => assertNoUnsafeTrial({ ...withTrial, subscription_data: { trial_end: 1900000000 } }, {})).toThrow();
+  });
+});
+

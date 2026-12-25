@@ -9,9 +9,16 @@ export interface SubLike {
   metadata?: Record<string, string> | null;
   cancel_at_period_end: boolean;
   cancel_at?: number | null;
+  trial_end?: number | null; // legal-check: allow (read only, for the trial reminder)
   items: {
     data: {
-      price: { id: string; product?: string | { id: string; metadata?: Record<string, string> | null } | null };
+      price: {
+        id: string;
+        product?: string | { id: string; metadata?: Record<string, string> | null } | null;
+        unit_amount?: number | null;
+        currency?: string;
+        recurring?: { interval: string } | null;
+      };
       current_period_start?: number;
       current_period_end?: number;
     }[];
@@ -42,11 +49,19 @@ export interface WebhookDeps {
   markProcessed(eventId: string, type: string): Promise<void>;
   retrieveSubscription(id: string): Promise<SubLike>;
   userIdForCustomer(customerId: string): Promise<string | null>;
-  currentRow(userId: string): Promise<{ stripe_subscription_id: string | null; status: string | null } | null>;
+  currentRow(userId: string): Promise<{ stripe_subscription_id: string | null; status: string | null; cancel_at_period_end?: boolean | null } | null>;
   upsert(row: SubscriptionUpsert): Promise<void>;
   /** Price ids from env (STRIPE_PRICE_PRO_*). */
   allowedPriceIds(): string[];
+  /** Sends a billing email. Throws only when Stripe should retry the event. */
+  notify?(notice: BillingNotice, eventId: string): Promise<void>;
 }
+
+/** Emails the webhook triggers. See src/lib/billing/emails.ts. */
+export type BillingNotice =
+  | { kind: "cancelled"; userId: string; subscriptionId: string; endsAt: string }
+  | { kind: "renewal"; userId: string; subscriptionId: string; amountCents: number; currency: string; renewsAt: string }
+  | { kind: "trial_ending"; userId: string; subscriptionId: string; amountCents: number; currency: string; interval: string; firstChargeAt: string };
 
 export const HANDLED_EVENTS = new Set([
   "checkout.session.completed",
@@ -55,6 +70,11 @@ export const HANDLED_EVENTS = new Set([
   "customer.subscription.deleted",
   "invoice.paid",
   "invoice.payment_failed",
+  // Notices: yearly renewal reminder (Stripe sends invoice.upcoming the
+  // number of days before renewal set in Dashboard, Billing, Subscriptions)
+  // and the trial ending warning, 3 days before a trial ends.
+  "invoice.upcoming",
+  "customer.subscription.trial_will_end",
 ]);
 
 const LIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
@@ -75,12 +95,14 @@ export function subscriptionRef(event: EventLike): { subscriptionId: string | nu
     }
     case "customer.subscription.created":
     case "customer.subscription.updated":
-    case "customer.subscription.deleted": {
+    case "customer.subscription.deleted":
+    case "customer.subscription.trial_will_end": {
       const meta = (o.metadata as Record<string, string> | null) ?? {};
       return { subscriptionId: idOf(o.id), userId: meta.user_id ?? null };
     }
     case "invoice.paid":
-    case "invoice.payment_failed": {
+    case "invoice.payment_failed":
+    case "invoice.upcoming": {
       // Newer API versions move the link under parent.subscription_details.
       const parent = o.parent as { subscription_details?: { subscription?: unknown; metadata?: Record<string, string> } } | null;
       const viaParent = idOf(parent?.subscription_details?.subscription);
@@ -126,6 +148,44 @@ export function toRow(sub: SubLike, userId: string, now = new Date()): Subscript
 
 export type WebhookOutcome = "duplicate" | "ignored" | "synced" | "skipped_stale" | "no_user" | "not_pro_product";
 
+function iso(seconds: unknown): string | null {
+  return typeof seconds === "number" && seconds > 0 ? new Date(seconds * 1000).toISOString() : null;
+}
+
+/**
+ * Which billing email, if any, an event should send. Pure, for tests.
+ * - cancelled: the subscription just switched to cancel at period end, from
+ *   the app, the cancel link or the Stripe portal. The app's cancel route
+ *   sends the same email with the same idempotency key, so only one arrives.
+ * - renewal: invoice.upcoming for a yearly plan that is still set to renew.
+ * - trial_ending: Stripe's trial_will_end, sent 3 days before the trial ends.
+ */
+export function noticeFor(
+  event: EventLike,
+  sub: SubLike,
+  row: SubscriptionUpsert,
+  before: { cancel_at_period_end?: boolean | null } | null,
+): BillingNotice | null {
+  const price = sub.items.data[0]?.price;
+  if (event.type === "customer.subscription.trial_will_end") {
+    const firstChargeAt = iso(sub.trial_end); // legal-check: allow (trial reminder)
+    if (!firstChargeAt || !price) return null;
+    return { kind: "trial_ending", userId: row.user_id, subscriptionId: sub.id, amountCents: price.unit_amount ?? 0, currency: price.currency ?? "usd", interval: price.recurring?.interval ?? "month", firstChargeAt };
+  }
+  if (event.type === "invoice.upcoming") {
+    if (row.cancel_at_period_end || price?.recurring?.interval !== "year" || sub.status !== "active") return null;
+    const o = event.data.object;
+    const renewsAt = iso(o.next_payment_attempt) ?? iso(o.period_end) ?? row.current_period_end;
+    const amount = typeof o.amount_due === "number" ? o.amount_due : price.unit_amount ?? 0;
+    if (!renewsAt) return null;
+    return { kind: "renewal", userId: row.user_id, subscriptionId: sub.id, amountCents: amount, currency: (o.currency as string | undefined) ?? price.currency ?? "usd", renewsAt };
+  }
+  if (row.cancel_at_period_end && before && !before.cancel_at_period_end && row.current_period_end && sub.status !== "canceled") {
+    return { kind: "cancelled", userId: row.user_id, subscriptionId: sub.id, endsAt: row.current_period_end };
+  }
+  return null;
+}
+
 /**
  * Handles one verified event. Replays of an event id do nothing. Every
  * handled event re-reads the subscription from Stripe and stores its current
@@ -170,7 +230,10 @@ export async function handleStripeEvent(event: EventLike, deps: WebhookDeps): Pr
     return "skipped_stale";
   }
 
-  await deps.upsert(toRow(sub, userId));
+  const row = toRow(sub, userId);
+  await deps.upsert(row);
+  const notice = noticeFor(event, sub, row, existing);
+  if (notice && deps.notify) await deps.notify(notice, event.id);
   await deps.markProcessed(event.id, event.type);
   return "synced";
 }
