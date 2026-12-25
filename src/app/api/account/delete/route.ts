@@ -3,14 +3,18 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { forbiddenOrigin, isSameOrigin, serverError, readJson } from "@/lib/http";
 import { getStripe } from "@/lib/billing/stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { purgeUserStorage } from "@/lib/storage/purge";
 
 const Body = z.object({ confirm: z.literal("DELETE") });
 
 /**
  * Delete My Account. Calls delete_my_account(), which deletes the caller's
  * auth.users row; every table with user data references auth.users with
- * ON DELETE CASCADE, so all of the user's rows go with it. Page visits are
- * kept but anonymised (SET NULL), since they hold no personal content.
+ * ON DELETE CASCADE, so all of the user's rows go with it. The function also
+ * deletes page visits, the email-keyed reset counter and support messages
+ * sent from the same address while signed out. Stripe is handled first and
+ * storage objects under the user's folder second.
  */
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return forbiddenOrigin();
@@ -41,6 +45,17 @@ export async function POST(request: Request) {
       if (code !== "resource_missing") {
         return serverError("api/account/delete stripe", err, 502);
       }
+    }
+  }
+
+  // Files first, while the user id is still known. There are no buckets
+  // today; this keeps deletion complete if storage is ever added.
+  const admin = createAdminClient();
+  if (admin) {
+    try {
+      await purgeUserStorage(admin, user.id);
+    } catch (err) {
+      return serverError("api/account/delete storage", err);
     }
   }
 

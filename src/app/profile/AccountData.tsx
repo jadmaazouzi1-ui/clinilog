@@ -49,10 +49,12 @@ export default function AccountData() {
 
       <h3 className="text-base" style={{ color: "var(--danger)", marginBottom: "var(--sp-1)" }}>Delete account</h3>
       <p className="text-sm" style={{ color: "var(--text-muted)", marginBottom: "var(--sp-2)" }}>
-        Permanently deletes your account, every entry and tracker, your feedback and your page view
-        history, right away. This cannot be undone, so export your data first if you want a copy.
-        Database backups can hold a copy for a limited time after that. A first-generation story you
-        submitted is not linked to your account, so send a data request to remove it.
+        Cancels any Pro subscription, deletes your Stripe customer record, and permanently deletes your
+        account, every entry and tracker, your feedback, your support messages, your email settings and
+        records and your page view history, right away. This cannot be undone, so export your data first
+        if you want a copy. Database backups can hold a copy for up to 7 days after that. Stripe keeps the
+        invoices the law requires. A first-generation story you submitted is not linked to your account, so
+        send a data request to remove it.
       </p>
       <label htmlFor="delete-confirm" className="label">Type DELETE to confirm</label>
       <div className="flex items-end gap-2 flex-wrap">

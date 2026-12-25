@@ -189,7 +189,7 @@ export const HELP_ANSWERS: HelpAnswer[] = [
   { q: "Are the AMCAS hour benchmarks requirements?", a: "No. They are common benchmarks many applicants use, not rules set by schools." },
   { q: "How accurate is the school data?", a: "GPA and MCAT figures come from each school's own website, with the class year shown. Many schools publish none. Always confirm on the school's site. Data sources has the details." },
   { q: "How do I export my entries?", a: "Export All on Overview makes a PDF of all your hours, on every plan. Profile has a full data export as a file." },
-  { q: "How do I delete my account?", a: "Go to Profile, then Privacy and data, and type DELETE to confirm. This removes your account and your data right away and cannot be undone." },
+  { q: "How do I delete my account?", a: "Go to Profile, then Privacy and data, and type DELETE to confirm. This cancels any subscription and removes your account and your data right away. It cannot be undone. Backups can hold a copy for up to 7 days." },
   { q: "Who can sign up?", a: "Pre-health students at any school, with any working email address. You confirm the address once before signing in." },
   { q: "Who can see my entries?", a: "Only you. ClinicLog MD does not share them with your school or any other school. When you use an AI feature, the entries it needs go to Google's Gemini, as the Privacy Policy explains." },
   { q: "What are the AI limits?", a: "Free includes 5 AI generations a month and Pro includes 100, shared across the Advisor, Archetype, Outline and Mock interview. There is also a daily cap. Profile shows how many you have used." },
