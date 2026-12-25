@@ -8,6 +8,8 @@ import { ARCHETYPES, ArchetypeAnalysis } from "@/lib/archetypes";
 import { formatHours } from "@/lib/types";
 import { z } from "zod";
 import { UNTRUSTED_DATA_RULES, fence } from "@/lib/aiGuard";
+import { AI_DISCLOSURE, AI_SCOPE_RULES, STRICT_SAFETY_SETTINGS, blockedByModel, screenOutputDeep } from "@/lib/ai/safety";
+import { checkInput, crisisResponse, logSafetyEvent, outOfScopeResponse } from "@/lib/ai/safetyServer";
 import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
 
 // Model output is stored on the profile and rendered later, so it is
@@ -65,6 +67,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Log at least 3 experiences to generate your archetype." }, { status: 400 });
   }
 
+  // Safety first (src/lib/ai/safety.ts). A crisis in the entries stops here:
+  // nothing goes to Google and no quota is used.
+  const safety = await checkInput({
+    supabase,
+    feature: "archetype",
+    primary: exps.flatMap((e) => [e.title, e.description, e.reflection]),
+    apiKey,
+  });
+  if (safety === "crisis") return crisisResponse();
+
   // Build context string
   const hoursByType: Record<string, number> = {};
   let totalHours = 0;
@@ -82,7 +94,9 @@ export async function POST(req: Request) {
 
   const archetypeList = ARCHETYPES.map((a) => `- ${a.id}: ${a.name}: ${a.description}`).join("\n");
 
-  const systemPrompt = `You are matching a pre-med student's logged experiences to the closest of 15 archetypes. An archetype is a description of a pattern in their log, not a judgment of the person.
+  const systemPrompt = `${AI_SCOPE_RULES}
+
+You are matching a pre-med student's logged experiences to the closest of 15 archetypes. An archetype is a description of a pattern in their log, not a judgment of the person.
 
 You will receive a student's profile and a list of their logged experiences. Based on the patterns, themes, hours distribution, and language they use to describe their work, assign them ONE of these 15 archetypes:
 
@@ -130,9 +144,15 @@ Now analyze and return the JSON.`;
       generationConfig: {
         responseMimeType: "application/json",
       },
+      safetySettings: STRICT_SAFETY_SETTINGS,
     });
 
     const result = await model.generateContent(userPrompt);
+    if (blockedByModel(result.response)) {
+      await refundAi(ticket);
+      await logSafetyEvent(supabase, "archetype", "model_blocked");
+      return outOfScopeResponse();
+    }
     const text = result.response.text();
     let parsed: ArchetypeAnalysis;
     try {
@@ -143,6 +163,12 @@ Now analyze and return the JSON.`;
       await refundAi(ticket);
       return NextResponse.json({ error: "The analysis could not be completed. Please regenerate." }, { status: 502 });
     }
+    if (!screenOutputDeep(parsed).ok) {
+      await refundAi(ticket);
+      await logSafetyEvent(supabase, "archetype", "output_blocked");
+      return outOfScopeResponse();
+    }
+
 
     // Persist
     await supabase
@@ -154,7 +180,7 @@ Now analyze and return the JSON.`;
       })
       .eq("id", user.id);
 
-    return NextResponse.json({ analysis: parsed, usage: ticket.usage });
+    return NextResponse.json({ analysis: parsed, safetyNote: safety === "note", disclosure: AI_DISCLOSURE, usage: ticket.usage });
   } catch (err) {
     await refundAi(ticket);
     return serverError("api/archetype", err);

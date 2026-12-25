@@ -7,6 +7,8 @@ import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
 import { UNTRUSTED_DATA_RULES, fence } from "@/lib/aiGuard";
+import { AI_DISCLOSURE, AI_SCOPE_RULES, STRICT_SAFETY_SETTINGS, blockedByModel, screenOutputDeep } from "@/lib/ai/safety";
+import { checkInput, crisisResponse, logSafetyEvent, outOfScopeResponse } from "@/lib/ai/safetyServer";
 
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) return forbiddenOrigin();
@@ -41,9 +43,21 @@ export async function POST(req: Request) {
     );
   }
 
+  // Safety first (src/lib/ai/safety.ts). A crisis in the entries stops here:
+  // nothing goes to Google and no quota is used.
+  const safety = await checkInput({
+    supabase,
+    feature: "mock_interview",
+    primary: experiences.flatMap((e) => [e.title, e.description, e.reflection]),
+    apiKey,
+  });
+  if (safety === "crisis") return crisisResponse();
+
   const prompt = `You are a medical school interviewer preparing questions for a specific applicant.
 
 Use the applicant's real logged data below. Traditional questions should reference their actual experiences by name. MMI scenarios should be ethical or situational prompts of the kind used in a multiple mini interview, and should not reference their file directly.
+
+${AI_SCOPE_RULES}
 
 ${UNTRUSTED_DATA_RULES}
 
@@ -70,12 +84,22 @@ Now produce the questions.`;
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", safetySettings: STRICT_SAFETY_SETTINGS });
     const result = await model.generateContent(prompt);
+    if (blockedByModel(result.response)) {
+      await refundAi(ticket);
+      await logSafetyEvent(supabase, "mock_interview", "model_blocked");
+      return outOfScopeResponse();
+    }
     let text = result.response.text().trim();
     text = text.replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim();
     const questions = cleanAiDeep(JSON.parse(text));
-    return NextResponse.json({ questions, remaining: limit.remaining, usage: ticket.usage });
+    if (!screenOutputDeep(questions).ok) {
+      await refundAi(ticket);
+      await logSafetyEvent(supabase, "mock_interview", "output_blocked");
+      return outOfScopeResponse();
+    }
+    return NextResponse.json({ questions, safetyNote: safety === "note", disclosure: AI_DISCLOSURE, remaining: limit.remaining, usage: ticket.usage });
   } catch (err) {
     await refundAi(ticket);
     return serverError("api/mock-interview", err);

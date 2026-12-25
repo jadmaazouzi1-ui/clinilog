@@ -5,12 +5,16 @@ import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
 import { formatHours } from "@/lib/types";
 import AiUsageMeter from "@/components/billing/AiUsageMeter";
+import SafetySupport from "@/components/ai/SafetySupport";
+import AiSafetyLabel from "@/components/ai/AiSafetyLabel";
 import AiLimitNotice from "@/components/billing/AiLimitNotice";
 import { aiLimitFrom, publishAiUsage, type AiErrorPayload } from "@/components/billing/aiUsageEvents";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  /** Static support resources from the safety layer (src/lib/ai/safety.ts). */
+  support?: "block" | "note";
 }
 
 interface UserContext {
@@ -136,12 +140,22 @@ export default function AIAdvisorButton() {
         body: JSON.stringify({ messages: newMessages, userContext: userCtx }),
       });
       const raw = await res.text();
-      let data: { reply?: string; error?: string; remaining?: number } = {};
+      let data: { reply?: string; error?: string; remaining?: number; crisis?: boolean; outOfScope?: boolean; message?: string; safetyNote?: boolean } = {};
       try {
         data = JSON.parse(raw);
       } catch {
         const snippet = raw.slice(0, 180).replace(/\s+/g, " ").trim();
         setMessages(prev => [...prev, { role: "assistant", content: `Server returned non-JSON (status ${res.status}): ${snippet || "empty body"}` }]);
+        return;
+      }
+      if (data.crisis) {
+        // Generation stopped. The message was not sent to the model and is
+        // not kept: drop it from the history so it is not resent later.
+        setMessages(prev => [...prev.slice(0, -1), { role: "assistant", content: "", support: "block" }]);
+        return;
+      }
+      if (data.outOfScope && data.message) {
+        setMessages(prev => [...prev, { role: "assistant", content: data.message!, support: "note" }]);
         return;
       }
       publishAiUsage(data);
@@ -154,7 +168,7 @@ export default function AIAdvisorButton() {
       if (typeof data.remaining === "number") setRemaining(data.remaining);
       if (res.status === 429) setRemaining(0);
       if (data.reply) {
-        setMessages(prev => [...prev, { role: "assistant", content: data.reply! }]);
+        setMessages(prev => [...prev, { role: "assistant", content: data.reply!, ...(data.safetyNote ? { support: "note" as const } : {}) }]);
       } else {
         setMessages(prev => [...prev, { role: "assistant", content: data.error ?? `Request failed (status ${res.status}).` }]);
       }
@@ -229,6 +243,7 @@ export default function AIAdvisorButton() {
               specialty facts in them come from the model, not our sources.{" "}
               <Link href="/privacy#ai" className="link">What is sent</Link>
             </p>
+            <AiSafetyLabel style={{ marginTop: 4 }} />
           </div>
           <button
             onClick={() => setOpen(false)}
@@ -240,7 +255,9 @@ export default function AIAdvisorButton() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-          {messages.map((msg, i) => (
+          {messages.map((msg, i) => msg.support === "block" ? (
+            <div key={i}><SafetySupport variant="block" /></div>
+          ) : (
             <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
                 className="max-w-[78%] px-4 py-2.5 text-sm leading-relaxed"
@@ -256,6 +273,7 @@ export default function AIAdvisorButton() {
                     {j < msg.content.split("\n").length - 1 && <br />}
                   </span>
                 ))}
+                {msg.support === "note" && <SafetySupport variant="note" />}
               </div>
             </div>
           ))}

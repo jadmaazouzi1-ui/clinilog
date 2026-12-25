@@ -89,7 +89,7 @@ export async function proxy(request: NextRequest) {
   // remembering to add it here (the previous deny-list had already drifted:
   // six authenticated sections were missing from it).
   const path = request.nextUrl.pathname;
-  const PUBLIC_EXACT = new Set(["/", "/about", "/changelog", "/badge", "/privacy", "/terms", "/data-sources", "/manifest.webmanifest", "/opengraph-image", "/sitemap.xml", "/robots.txt", "/sw.js", "/offline.html", "/pricing", "/contact", "/demo"]);
+  const PUBLIC_EXACT = new Set(["/", "/about", "/changelog", "/badge", "/privacy", "/terms", "/data-sources", "/manifest.webmanifest", "/opengraph-image", "/sitemap.xml", "/robots.txt", "/sw.js", "/offline.html", "/pricing", "/contact", "/demo", "/help/struggling"]);
   const PUBLIC_PREFIXES = ["/auth/", "/demo/"];
   // API routes authenticate themselves and must answer 401 JSON, not an HTML
   // redirect, so the proxy leaves them alone.

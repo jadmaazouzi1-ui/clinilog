@@ -3,6 +3,7 @@
    Hook-free, so server and client components can both use them. */
 
 import Link from "next/link";
+import AiSafetyLabel from "@/components/ai/AiSafetyLabel";
 
 /** Inline status line while something loads. No animation: the words say
  *  what is happening, and the skeleton blocks show the shape to come. */
@@ -75,10 +76,13 @@ export function EmptyState({
  *  result needs checking. Matches the Privacy Policy's AI section. */
 export function AiDisclosure({ what = "your logged entries" }: { what?: string }) {
   return (
-    <p className="text-sm" style={{ color: "var(--text-muted)", maxWidth: "60ch" }}>
-      Sends {what} to Google&apos;s Gemini to generate this. Google may use it to improve its products. Check the
-      result before you use it.{" "}
-      <a href="/privacy#ai" className="link">What is sent</a>
-    </p>
+    <div style={{ maxWidth: "60ch" }}>
+      <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+        Sends {what} to Google&apos;s Gemini to generate this. Google may use it to improve its products. Check the
+        result before you use it.{" "}
+        <a href="/privacy#ai" className="link">What is sent</a>
+      </p>
+      <AiSafetyLabel style={{ marginTop: 4 }} />
+    </div>
   );
 }

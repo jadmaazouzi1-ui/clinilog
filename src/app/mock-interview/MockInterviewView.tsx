@@ -5,6 +5,7 @@ import AiUsageMeter from "@/components/billing/AiUsageMeter";
 import AiLimitNotice from "@/components/billing/AiLimitNotice";
 import { aiLimitFrom, publishAiUsage, type AiErrorPayload } from "@/components/billing/aiUsageEvents";
 import { AiDisclosure, Loading } from "@/components/ui";
+import SafetySupport from "@/components/ai/SafetySupport";
 
 interface Q { question: string; why: string }
 interface Questions { traditional: Q[]; mmi: Q[] }
@@ -44,20 +45,25 @@ export default function MockInterviewView({ ready }: { ready: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [limit, setLimit] = useState<AiErrorPayload | null>(null);
+  const [safety, setSafety] = useState<{ kind: "block" | "note"; message?: string } | null>(null);
 
   async function generate() {
     setLoading(true);
     setError(null);
     setLimit(null);
+    setSafety(null);
     try {
       const res = await fetch("/api/mock-interview", { method: "POST" });
       const data = await res.json();
+      if (data.crisis) { setSafety({ kind: "block" }); return; }
+      if (data.outOfScope) { setSafety({ kind: "note", message: data.message }); return; }
       publishAiUsage(data);
       const lim = aiLimitFrom(data);
       if (lim) {
         setLimit(lim);
       } else if (data.questions) {
         setQuestions(data.questions);
+        if (data.safetyNote) setSafety({ kind: "note" });
         if (typeof data.remaining === "number") setRemaining(data.remaining);
       } else {
         setError(data.error ?? `Request failed (${res.status}).`);
@@ -95,6 +101,19 @@ export default function MockInterviewView({ ready }: { ready: boolean }) {
       )}
 
       {limit && <div style={{ marginBottom: "var(--sp-2)" }}><AiLimitNotice payload={limit} /></div>}
+
+      {safety && (
+        <div style={{ marginBottom: "var(--sp-2)" }}>
+          {safety.kind === "block" ? (
+            <SafetySupport variant="block" />
+          ) : (
+            <div className="card" style={{ padding: "var(--sp-2)" }}>
+              <p className="text-sm">{safety.message}</p>
+              <SafetySupport variant="note" />
+            </div>
+          )}
+        </div>
+      )}
 
       {error && (
         <div className="card" style={{ padding: "var(--sp-2)", marginBottom: "var(--sp-2)", borderLeft: "2px solid var(--danger)" }}>

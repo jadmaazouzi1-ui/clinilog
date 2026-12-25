@@ -72,14 +72,15 @@ No analytics, advertising or tracking scripts. No third-party scripts at all; fo
 
 ## 6. What is sent to Gemini
 
-Every route screens the input first (`src/lib/ai/safety.ts`). Text that shows clear first-person crisis is never sent.
+Every route screens the input first on our server (`src/lib/ai/safety.ts`, `src/lib/ai/safetyServer.ts`). Text that shows clear first-person crisis is never sent. Text that is unclear is sent in a separate classification call (only the flagged sentences, up to 2,000 characters) before the main request. Crisis text is never stored; `ai_safety_events` keeps the feature, event type and time only.
 
 | Feature | Payload |
 |---|---|
 | AI Advisor | The conversation (up to 30 messages of 2,000 characters) plus the profile summary from `src/lib/aiProfile.ts`: archetype, specialty, graduation year, total and category hours, and for the 12 entries with the most hours: title, organization, category, hours, first 300 characters of description and reflection |
 | Archetype | Graduation year, specialty, every entry with full description and reflection |
 | Statement Outline | Profile summary |
-| Mock Interview | Profile summary and the student's answers |
+| Safety classification | Only the sentences the screen flagged as unclear, from the same input the feature would send |
+| Mock Interview | Profile summary (the questions are generated; no answers are sent or stored) |
 
 Identifiers that match the patterns in `src/lib/aiGuard.ts` (email, phone, SSN style, record numbers, dates of birth) are removed before sending. Names are not.
 

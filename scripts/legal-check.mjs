@@ -194,9 +194,10 @@ if (/survey|discount|coupon|are you sure you want to lose|we.ll miss you/i.test(
 
 // ── 8. AI safety ──────────────────────────────────────────────────────────
 for (const file of SRC.filter((f) => /GoogleGenerativeAI|@google\/generative-ai/.test(read(f)))) {
-  if (file.startsWith("src/lib/ai/")) continue;
+  if (file.startsWith("src/lib/ai/")) continue; // the safety layer itself
   const text = read(file);
-  if (!text.includes("screenInput") || !text.includes("screenOutput")) fail("ai", `${file} calls Gemini without screenInput and screenOutput from src/lib/ai/safety.ts`);
+  if (!text.includes("checkInput") || !/screenOutput(Deep)?\(/.test(text)) fail("ai", `${file} calls Gemini without checkInput (src/lib/ai/safetyServer.ts) and screenOutput (src/lib/ai/safety.ts)`);
+  if (!text.includes("crisisResponse()")) fail("ai", `${file} never returns the static crisis response`);
   if (!text.includes("STRICT_SAFETY_SETTINGS")) fail("ai", `${file} calls Gemini without STRICT_SAFETY_SETTINGS`);
 }
 if (!STATIC_ONLY) {

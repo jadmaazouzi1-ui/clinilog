@@ -84,7 +84,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Page views:</strong> which page you opened, when, and your account if you are signed in. We do not record your IP address or browser details with page views.</li>
           <li><strong>Usage counters:</strong> how many times you used an AI feature or an export, to enforce plan limits. Your progress through the guided tours and the Overview checks you dismissed.</li>
-          <li><strong>AI safety events:</strong> if something you type into an AI feature looks like you may be in crisis, we show support resources and record only that it happened, which feature, and when. We do not save your message, send it to Google or link the record to your account.</li>
+          <li><strong>AI safety events:</strong> if something you type into an AI feature looks like you may be in crisis, we show support resources and record only that it happened, which feature, and when. We do not save your message or link the record to your account.</li>
           <li><strong>Abuse protection:</strong> counts of sign-in, sign-up and password reset attempts, AI requests, exports and page views, kept under your IP address (or, for password resets, your email address), to slow down password guessing and stop one network from overusing the service.</li>
           <li><strong>Error reports:</strong> when something breaks on our server, the error message, the page address without anything after the &ldquo;?&rdquo;, and the time. No cookies, form contents or account details.</li>
           <li><strong>Email records:</strong> which emails we sent you and whether they went through, and for the weekly summary, the week it covered and how many in a row went by without you signing in, so we can pause it.</li>
@@ -139,10 +139,12 @@ export default function PrivacyPage() {
           </tbody>
         </table>
         <p>
-          Before anything is sent, every AI feature checks your text for signs that you may be in crisis. If it finds
-          clear signs, nothing is sent to Google: you see support resources instead (see{" "}
+          Before anything is sent, every AI feature checks your text on our server for signs that you may be in crisis.
+          If it finds clear signs, nothing is sent to Google: you see support resources instead (see{" "}
           <Link href="/help/struggling">If you are struggling</Link>), and we record only that this happened. If it is
-          unclear, the support resources are shown next to the answer. Clinical writing about patients is not blocked.
+          unclear, only the unclear sentences are sent to Gemini first, to ask whether they describe a crisis; if
+          Gemini says yes, you see the support resources and no answer, and if not, the request goes ahead with the
+          resources shown next to the answer. Clinical writing about patients is not blocked.
         </p>
         <p>
           We never send your name, email address or school to Google. Before anything is sent, we also remove email addresses,

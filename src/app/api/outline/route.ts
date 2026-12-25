@@ -7,6 +7,8 @@ import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests } from "@/lib/http";
 import { UNTRUSTED_DATA_RULES, fence } from "@/lib/aiGuard";
+import { AI_DISCLOSURE, AI_SCOPE_RULES, STRICT_SAFETY_SETTINGS, blockedByModel, screenOutputDeep } from "@/lib/ai/safety";
+import { checkInput, crisisResponse, logSafetyEvent, outOfScopeResponse } from "@/lib/ai/safetyServer";
 
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) return forbiddenOrigin();
@@ -48,9 +50,21 @@ export async function POST(req: Request) {
     );
   }
 
+  // Safety first (src/lib/ai/safety.ts). A crisis in the entries stops here:
+  // nothing goes to Google and no quota is used.
+  const safety = await checkInput({
+    supabase,
+    feature: "outline",
+    primary: experiences.flatMap((e) => [e.title, e.description, e.reflection]),
+    apiKey,
+  });
+  if (safety === "crisis") return crisisResponse();
+
   const prompt = `You are helping a pre-med student outline their AMCAS personal statement. The outline is a starting point the student will rewrite in their own voice.
 
 Use ONLY the student's real logged data below. Never invent an experience, an organisation, or an hour count. If the data is thin in a place, say so plainly in the outline rather than padding it.
+
+${AI_SCOPE_RULES}
 
 ${UNTRUSTED_DATA_RULES}
 
@@ -82,12 +96,22 @@ Now produce the outline.`;
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", safetySettings: STRICT_SAFETY_SETTINGS });
     const result = await model.generateContent(prompt);
+    if (blockedByModel(result.response)) {
+      await refundAi(ticket);
+      await logSafetyEvent(supabase, "outline", "model_blocked");
+      return outOfScopeResponse();
+    }
     let text = result.response.text().trim();
     text = text.replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim();
     const outline = cleanAiDeep(JSON.parse(text));
-    return NextResponse.json({ outline, usage: ticket.usage });
+    if (!screenOutputDeep(outline).ok) {
+      await refundAi(ticket);
+      await logSafetyEvent(supabase, "outline", "output_blocked");
+      return outOfScopeResponse();
+    }
+    return NextResponse.json({ outline, safetyNote: safety === "note", disclosure: AI_DISCLOSURE, usage: ticket.usage });
   } catch (err) {
     await refundAi(ticket);
     return serverError("api/outline", err);

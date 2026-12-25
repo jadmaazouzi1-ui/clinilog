@@ -7,6 +7,8 @@ import { beginAi, refundAi } from "@/lib/billing/aiQuota";
 import { checkIpRateLimit, checkUserRateLimit } from "@/lib/rateLimit";
 import { buildAiProfile } from "@/lib/aiProfile";
 import { UNTRUSTED_DATA_RULES, fence } from "@/lib/aiGuard";
+import { AI_DISCLOSURE, AI_SCOPE_RULES, STRICT_SAFETY_SETTINGS, blockedByModel, screenOutput } from "@/lib/ai/safety";
+import { checkInput, crisisResponse, logSafetyEvent, outOfScopeResponse } from "@/lib/ai/safetyServer";
 import { forbiddenOrigin, isSameOrigin, secondsUntilUtcMidnight, serverError, tooManyRequests, readJson } from "@/lib/http";
 
 // Bounded so one request cannot run up an unbounded token bill.
@@ -65,7 +67,14 @@ export async function POST(req: NextRequest) {
   // client rewrite the advisor's instructions.
   const { summary } = await buildAiProfile(supabase, user.id);
 
+  // Safety first (src/lib/ai/safety.ts). A crisis in the message stops here:
+  // nothing goes to Google, no quota is used, and the message is not stored.
+  const safety = await checkInput({ supabase, feature: "advisor", primary: [messages[messages.length - 1].content], context: [summary], apiKey });
+  if (safety === "crisis") return crisisResponse();
+
   const systemPrompt = `You are the AI Advisor in ClinicLog MD, a hours tracker used by pre-med students. You give general guidance about applying to medical school. You are not an admissions officer, you cannot predict admission, and you do not give medical advice.
+
+${AI_SCOPE_RULES}
 
 ${UNTRUSTED_DATA_RULES}
 
@@ -91,7 +100,7 @@ ${HUMAN_STYLE_RULES}`;
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", systemInstruction: systemPrompt });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", systemInstruction: systemPrompt, safetySettings: STRICT_SAFETY_SETTINGS });
 
     // Gemini requires history to start with a user turn. Each prior message is
     // fenced as data, so a forged "assistant" turn carries no authority.
@@ -105,7 +114,14 @@ ${HUMAN_STYLE_RULES}`;
 
     const chat = model.startChat({ history });
     const result = await chat.sendMessage(fence("student_message", messages[messages.length - 1].content, 2000));
-    return NextResponse.json({ reply: cleanAiText(result.response.text()), remaining: limit.remaining, usage: ticket.usage });
+    if (blockedByModel(result.response)) {
+      await refundAi(ticket);
+      await logSafetyEvent(supabase, "advisor", "model_blocked");
+      return outOfScopeResponse();
+    }
+    const screened = screenOutput(cleanAiText(result.response.text()));
+    if (!screened.ok) await logSafetyEvent(supabase, "advisor", "output_blocked");
+    return NextResponse.json({ reply: screened.text, safetyNote: safety === "note", disclosure: AI_DISCLOSURE, remaining: limit.remaining, usage: ticket.usage });
   } catch (err) {
     await refundAi(ticket);
     return serverError("api/advisor", err);

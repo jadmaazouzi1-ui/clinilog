@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ARCHETYPES, ArchetypeAnalysis, getArchetype } from "@/lib/archetypes";
 import { formatDate } from "@/lib/format";
 import { AiDisclosure, Loading } from "@/components/ui";
+import SafetySupport from "@/components/ai/SafetySupport";
 import AiUsageMeter from "@/components/billing/AiUsageMeter";
 import AiLimitNotice from "@/components/billing/AiLimitNotice";
 import { aiLimitFrom, publishAiUsage, type AiErrorPayload } from "@/components/billing/aiUsageEvents";
@@ -21,6 +22,7 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [limit, setLimit] = useState<AiErrorPayload | null>(null);
+  const [safety, setSafety] = useState<{ kind: "block" | "note"; message?: string } | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string | null>(initialGeneratedAt);
   const [revealed, setRevealed] = useState(initialAnalysis !== null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -39,12 +41,21 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
     setLoading(true);
     setError(null);
     setLimit(null);
+    setSafety(null);
     try {
       const res = await fetch("/api/archetype", { method: "POST" });
       const raw = await res.text();
-      let data: { analysis?: ArchetypeAnalysis; error?: string } = {};
+      let data: { analysis?: ArchetypeAnalysis; error?: string; crisis?: boolean; outOfScope?: boolean; message?: string; safetyNote?: boolean } = {};
       try { data = JSON.parse(raw); } catch {
         setError(`Server returned non-JSON (status ${res.status}): ${raw.slice(0, 200)}`);
+        return;
+      }
+      if (data.crisis) { setSafety({ kind: "block" }); return; }
+      if (data.outOfScope) {
+        // With no earlier result the results view is not on screen, so the
+        // message shows in the error slot instead.
+        if (analysis) setSafety({ kind: "note", message: data.message });
+        else setError(data.message ?? "That could not be generated. Try again.");
         return;
       }
       publishAiUsage(data);
@@ -53,6 +64,7 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
         setLimit(lim);
       } else if (data.analysis) {
         setAnalysis(data.analysis);
+        if (data.safetyNote) setSafety({ kind: "note" });
         setGeneratedAt(new Date().toISOString());
         setRevealed(false);
         // Small delay so the reveal animation triggers
@@ -66,6 +78,18 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
     } finally {
       setLoading(false);
     }
+  }
+
+  // ── Safety layer stopped generation (src/lib/ai/safety.ts) ────────────
+  if (safety?.kind === "block") {
+    return (
+      <div>
+        <SafetySupport variant="block" />
+        <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: "var(--sp-2)" }} onClick={() => setSafety(null)}>
+          Back to my archetype
+        </button>
+      </div>
+    );
   }
 
   // ── Not enough experiences ────────────────────────────────────────────
@@ -264,6 +288,12 @@ export default function ArchetypeView({ initialAnalysis, experienceCount, genera
           </div>
           <AiUsageMeter />
           {limit && <div style={{ marginTop: "var(--sp-15)" }}><AiLimitNotice payload={limit} /></div>}
+          {safety?.kind === "note" && (
+            <div style={{ marginTop: "var(--sp-15)" }}>
+              {safety.message && <p className="text-sm">{safety.message}</p>}
+              <SafetySupport variant="note" />
+            </div>
+          )}
           <div style={{ marginTop: "var(--sp-15)" }}>
             <AiDisclosure what="your entries, including descriptions and reflections," />
           </div>

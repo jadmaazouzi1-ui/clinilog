@@ -156,6 +156,7 @@ export default function AppShell({ userEmail, activePath, breadcrumbs, children 
             <Link href="/privacy" className="inline-flex items-center" style={{ minHeight: 32, color: "var(--text-muted)" }}>Privacy</Link>
             <Link href="/terms" className="inline-flex items-center" style={{ minHeight: 32, color: "var(--text-muted)" }}>Terms</Link>
             <Link href="/data-sources" className="inline-flex items-center" style={{ minHeight: 32, color: "var(--text-muted)" }}>Data sources</Link>
+            <Link href="/help/struggling" className="inline-flex items-center" style={{ minHeight: 32, color: "var(--text-muted)" }}>Get help</Link>
           </nav>
         </div>
       </aside>
@@ -323,6 +324,7 @@ export default function AppShell({ userEmail, activePath, breadcrumbs, children 
               { href: "/privacy", label: "Privacy Policy" },
               { href: "/terms", label: "Terms of Service" },
               { href: "/data-sources", label: "Data sources" },
+              { href: "/help/struggling", label: "If you are struggling" },
             ].map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setToolsOpen(false)} className="nav-item" style={{ minHeight: 44 }}>
                 {item.label}
