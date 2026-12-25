@@ -105,6 +105,14 @@ export default function ShareStoryModal() {
             />
           </div>
 
+          <label className="flex items-start gap-2 text-sm" htmlFor="story-consent">
+            <input id="story-consent" type="checkbox" name="consent" value="yes" required style={{ marginTop: 3 }} />
+            <span>
+              I wrote this, it is true, and ClinicLog MD may publish it on this page with the name I gave (a first name
+              or initials is fine). I can ask for it to be removed at any time.
+            </span>
+          </label>
+
           <div className="flex items-center justify-between gap-3 pt-2">
             <button
               type="button"

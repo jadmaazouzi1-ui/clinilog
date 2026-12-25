@@ -35,7 +35,7 @@ export default async function StoriesPage({
               First-generation stories
             </h1>
             <p className="text-sm leading-relaxed max-w-xl" style={{ color: "var(--text-muted)" }}>
-              Accounts from first-generation students who were accepted to medical school, shared with their permission. Each one is reviewed before it appears here.
+              Accounts from first-generation students who were accepted to medical school. A story appears here only with its author&apos;s written permission, after review.
             </p>
           </div>
           <div className="flex-shrink-0">
@@ -61,7 +61,7 @@ export default async function StoriesPage({
           </div>
         )}
 
-        {/* Only reviewed, consented submissions are ever shown. None yet. */}
+        {/* Only reviewed submissions with consent_at set may ever be shown. None yet. Never add sample or invented stories here. */}
         <div className="card" style={{ padding: "var(--sp-4) var(--sp-3)" }}>
           <p className="meta" style={{ marginBottom: "var(--sp-1)" }}>No stories yet</p>
           <h2 className="text-lg font-semibold" style={{ color: "var(--text)", marginBottom: "var(--sp-1)" }}>

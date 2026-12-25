@@ -1,20 +1,9 @@
 "use server";
 
-// Run this SQL in Supabase SQL Editor:
-//
-// CREATE TABLE story_submissions (
-//   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-//   name TEXT NOT NULL,
-//   undergrad_school TEXT NOT NULL,
-//   medical_school TEXT NOT NULL,
-//   background TEXT NOT NULL,
-//   quote TEXT NOT NULL,
-//   submitted_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-//   reviewed BOOLEAN DEFAULT FALSE
-// );
-// ALTER TABLE story_submissions ENABLE ROW LEVEL SECURITY;
-// CREATE POLICY "Anyone can submit a story"
-//   ON story_submissions FOR INSERT WITH CHECK (true);
+// Stories are real accounts from real people, so each one needs the
+// author's written consent to publish (consent_at). Testimonials anywhere on
+// the site follow the same rule: written permission and the person's real
+// name, or their consent to be shown anonymously. Never invent one.
 
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -40,6 +29,10 @@ export async function submitStory(formData: FormData) {
   const background = sanitizeText(formData.get("background"), CAPS.generic);
   const quote = sanitizeText(formData.get("quote"), CAPS.generic);
 
+  if (formData.get("consent") !== "yes") {
+    redirect(`/stories?error=${encodeURIComponent("Tick the box to say we may publish your story.")}`);
+  }
+
   if (!name || !medical_school || !background || !quote) {
     redirect("/stories?error=Please+fill+in+all+required+fields");
   }
@@ -50,6 +43,7 @@ export async function submitStory(formData: FormData) {
     medical_school,
     background,
     quote,
+    consent_at: new Date().toISOString(),
   });
 
   if (error) {

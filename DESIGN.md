@@ -155,3 +155,7 @@ State changes only: 120ms (`--dur-fast`), 160ms (`--dur`) or 200ms (`--dur-slow`
 | Critical gap: no shadowing hours | No shadowing hours yet |
 | That page isn't in the chart. | We could not find that page. |
 | AI ASSISTED · SEES YOUR LOGGED TOTALS | Sees your logged totals, not your descriptions |
+
+## Proof and testimonials
+
+Real testimonials need written permission from the person and either their real name or their consent to be shown anonymously. Never invent quotes, ratings, user counts, school logos, press mentions or awards, and never present sample data as a real person: sample names, numbers and AI output stay labeled "Sample data" or "Example output". Statements of proof are factual only: what the product does and who built it. `npm run legal-check` fails on testimonial, rating and user-count patterns.
