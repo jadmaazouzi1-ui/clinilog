@@ -82,10 +82,13 @@ export default function DashboardSignals({
       )}
 
       {anniversary && (
-        <p className="text-sm" style={{ padding: "var(--sp-15) 0", borderTop: "1px solid var(--border)", marginBottom: "var(--sp-2)" }}>
-          Around this time in {new Date(anniversary.start_date).getFullYear()}, on {formatDate(anniversary.start_date)}, you started <strong>{anniversary.title}</strong> at{" "}
-          {anniversary.organization}. It has {formatHours(anniversary.hours)} hours so far.
-        </p>
+        // The rule spans the column; the sentence inside keeps the reading measure.
+        <div style={{ padding: "var(--sp-15) 0", borderTop: "1px solid var(--border)", marginBottom: "var(--sp-2)" }}>
+          <p className="text-sm">
+            Around this time in {new Date(anniversary.start_date).getFullYear()}, on {formatDate(anniversary.start_date)}, you started <strong>{anniversary.title}</strong> at{" "}
+            {anniversary.organization}. It has {formatHours(anniversary.hours)} hours so far.
+          </p>
+        </div>
       )}
     </>
   );

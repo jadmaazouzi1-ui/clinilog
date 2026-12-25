@@ -163,7 +163,7 @@ export default function AppShell({ userEmail, activePath, breadcrumbs, children 
 
       {/* Main content */}
       <div className="app-main md:ml-[220px]">
-        <div className="flex items-center justify-between gap-3 px-6 md:px-8 pt-6 pb-1">
+        <div className="page-bar flex items-center justify-between gap-3 px-6 md:px-8 pt-6 pb-1">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 flex-wrap min-w-0">
             {crumbs.map((crumb, i) => (
               <span key={i} className="flex items-center gap-1.5">

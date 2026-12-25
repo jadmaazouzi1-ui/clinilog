@@ -31,7 +31,7 @@ export default function DemoShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col" style={{ background: "var(--background)", color: "var(--text)" }}>
       <DemoTrack />
       <div className="demo-banner" role="region" aria-label="Sample mode">
-        <div className="flex items-center justify-between gap-3 flex-wrap" style={{ maxWidth: 1120, margin: "0 auto", padding: "6px var(--sp-3)" }}>
+        <div className="page-bar demo-bar flex items-center justify-between gap-3 flex-wrap" style={{ paddingBlock: 6 }}>
           <p className="text-sm font-semibold">You are viewing sample data</p>
           <div className="flex items-center gap-3">
             <Link href="/auth/login" className="text-sm inline-flex items-center" style={{ minHeight: 44, textDecoration: "underline" }}>
@@ -45,7 +45,7 @@ export default function DemoShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <header style={{ borderBottom: "1px solid var(--border)" }}>
-        <div className="flex items-center justify-between gap-3 flex-wrap" style={{ maxWidth: 1120, margin: "0 auto", padding: "var(--sp-15) var(--sp-3) 0" }}>
+        <div className="page-bar demo-bar flex items-center justify-between gap-3 flex-wrap" style={{ paddingTop: "var(--sp-15)" }}>
           <Link href="/" className="inline-flex items-center gap-3 font-semibold" style={{ color: "var(--text)", textDecoration: "none", minHeight: 44 }}>
             <Logo size={24} />
             ClinicLog MD
@@ -58,7 +58,7 @@ export default function DemoShell({ children }: { children: React.ReactNode }) {
             <DisabledAction label="Billing" reason={DEMO_REASONS.billing} />
           </div>
         </div>
-        <nav aria-label="Sample sections" className="demo-nav" style={{ maxWidth: 1120, margin: "0 auto", padding: "0 var(--sp-3)", overflowX: "auto" }}>
+        <nav aria-label="Sample sections" className="demo-nav page-bar demo-bar" style={{ overflowX: "auto" }}>
           <ul className="flex gap-5 text-sm" style={{ whiteSpace: "nowrap" }}>
             {SECTIONS.map((s) => {
               const active = isActive(pathname, s.href);
@@ -79,10 +79,10 @@ export default function DemoShell({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
 
-      <div className="w-full flex-1" style={{ maxWidth: 1120, margin: "0 auto" }}>{children}</div>
+      <div className="page-bar flex-1">{children}</div>
 
       <footer style={{ borderTop: "1px solid var(--border)" }}>
-        <div className="text-xs" style={{ maxWidth: 1120, margin: "0 auto", padding: "var(--sp-3)", color: "var(--text-muted)" }}>
+        <div className="page-bar demo-bar text-xs" style={{ paddingBlock: "var(--sp-3)", color: "var(--text-muted)" }}>
           Sample data for a fictional student. Names, organizations and hours are invented. Entries you add stay in
           this tab and disappear when you refresh.{" "}
           <Link href="/privacy" style={{ color: "var(--text-muted)" }}>Privacy</Link>

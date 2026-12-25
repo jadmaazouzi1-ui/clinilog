@@ -74,7 +74,7 @@ Line height 1.6 for body (1.55 to 1.65 range), 1.1 to 1.3 for headings. Running 
 ## Layout and spacing
 
 - **Spacing** on a 4px base, used only in these steps: 4, 8, 12, 16, 24, 32, 40, 48, 64, 96 (`--sp-h`, `--sp-1`, `--sp-15`, `--sp-2`, `--sp-3`, `--sp-4`, `--sp-5`, `--sp-6`, `--sp-8`, `--sp-12`).
-- **Grid**: 12 columns (`lg:grid-cols-12`) with 24 to 48px gutters. App pages run to 1,120px wide; marketing to 1,200px.
+- **Grid**: 12 columns (`lg:grid-cols-12`) with 24 to 48px gutters. App pages run to 1,440px wide (`--page-max`), centered beside the sidebar, with the top bar sharing the same edges; marketing to 1,200px. From 1024px up, paragraphs inside `.page` stop at the 68 character measure, so wide screens widen cards, grids, tables and the path chart, never lines of text.
 - **Asymmetry on purpose**: forms are 8 columns of fields beside 4 of guidance; the entry page is 8 of writing beside 4 of facts; the dashboard pairs a 7-column panel with a 5-column one. Text is left-aligned everywhere.
 - **No two consecutive sections share a layout pattern.** On the dashboard: a ruled line of numbers, a black panel, a 7/5 pair of cards, a ruled list, a card, a sentence, a ruled list.
 
