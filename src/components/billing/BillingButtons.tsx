@@ -16,7 +16,7 @@ async function go(url: string, body?: unknown): Promise<string | null> {
   return typeof json.error === "string" ? json.error : "Something went wrong. Please try again.";
 }
 
-export function UpgradeButton({ interval, label = "Upgrade to Pro", className = "btn btn-primary" }: { interval: "monthly" | "annual"; label?: string; className?: string }) {
+export function UpgradeButton({ interval, label = "Upgrade to Pro", className = "btn btn-primary", acceptedTerms, describedBy }: { interval: "monthly" | "annual"; label?: string; className?: string; acceptedTerms: boolean; describedBy?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -24,11 +24,12 @@ export function UpgradeButton({ interval, label = "Upgrade to Pro", className = 
       <button
         type="button"
         className={className}
-        disabled={busy}
+        disabled={busy || !acceptedTerms}
+        aria-describedby={describedBy}
         onClick={async () => {
           setBusy(true);
           setError(null);
-          const err = await go("/api/billing/checkout", { interval });
+          const err = await go("/api/billing/checkout", { interval, acceptTerms: acceptedTerms });
           if (err) {
             setError(err);
             setBusy(false);

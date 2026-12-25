@@ -31,6 +31,7 @@ function money(n: number) {
 
 export default function PricingPlans({ viewer, billingReady }: { viewer: PricingViewer; billingReady: boolean }) {
   const [period, setPeriod] = useState<BillingInterval>("monthly");
+  const [agreed, setAgreed] = useState(false);
   const price = PRICES[period];
   const perMonthOnAnnual = PRICES.annual.amountUsd / 12;
 
@@ -84,7 +85,27 @@ export default function PricingPlans({ viewer, billingReady }: { viewer: Pricing
           ) : !billingReady ? (
             <p className="pricing-note">Upgrading opens soon.</p>
           ) : (
-            <UpgradeButton interval={period} label={period === "monthly" ? "Upgrade monthly" : "Upgrade yearly"} />
+            <div>
+              <p id="checkout-terms" className="pricing-note" style={{ marginBottom: "var(--sp-1)" }}>
+                {money(price.amountUsd)} {period === "monthly" ? "charged every month" : "charged every year"}, plus any tax shown
+                at checkout. It renews automatically until you cancel. Cancel any time in Profile, Plan and billing, Cancel
+                subscription: one confirmation, and Pro stays on until the end of the period you paid for.
+                {period === "annual" ? " We email you before each yearly renewal." : ""} There is no trial period.
+              </p>
+              <label className="flex items-start gap-2 text-sm" htmlFor="checkout-agree" style={{ marginBottom: "var(--sp-15)" }}>
+                <input id="checkout-agree" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 3 }} />
+                <span>
+                  I agree to the <Link href="/terms#billing" className="link">Terms of Service</Link>, including automatic
+                  renewal, and I have read the <Link href="/privacy" className="link">Privacy Policy</Link>.
+                </span>
+              </label>
+              <UpgradeButton
+                interval={period}
+                label={period === "monthly" ? `Subscribe for ${money(price.amountUsd)} a month` : `Subscribe for ${money(price.amountUsd)} a year`}
+                acceptedTerms={agreed}
+                describedBy="checkout-terms"
+              />
+            </div>
           )}
           {viewer === "pro_other" && billingReady && (
             <p className="pricing-note">You have Pro through early access. You can subscribe now or when it ends.</p>

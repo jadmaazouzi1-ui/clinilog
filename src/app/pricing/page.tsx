@@ -14,7 +14,11 @@ export const metadata = {
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Can I cancel at any time?",
-    a: "Yes. Open Profile, then Manage billing, and cancel. Pro stays on until the end of the period you paid for, and then your account moves to Free.",
+    a: "Yes. Open Profile, press Cancel subscription under Plan and billing, and confirm once. No call, email or reason needed. Pro stays on until the end of the period you paid for, then your account moves to Free, and we email you a confirmation.",
+  },
+  {
+    q: "Does Pro renew automatically?",
+    a: "Yes, every month or every year until you cancel. For yearly plans we email you at least 7 days before each renewal with the amount and a one-click cancel link. Stripe emails a receipt after each payment. There is no trial period.",
   },
   {
     q: "What happens to my data if I cancel?",

@@ -83,6 +83,8 @@ export interface ReminderEmailInput {
   logUrl: string;
   unsubscribeUrl: string;
   manageUrl: string;
+  /** Postal address for email law (EMAIL_MAILING_ADDRESS); omitted when unset. */
+  mailingAddress?: string | null;
 }
 
 export function gapPhrase(days: number): string {
@@ -116,6 +118,7 @@ export function buildReminderEmail(i: ReminderEmailInput): { subject: string; te
     "You asked for this reminder. Change how often it comes, or turn it off:",
     i.manageUrl,
     `Unsubscribe from reminders: ${i.unsubscribeUrl}`,
+    ...(i.mailingAddress ? [i.mailingAddress] : []),
     "",
     supportLine(),
     "ClinicLog MD, cliniclogmd.com",
@@ -130,7 +133,7 @@ export function buildReminderEmail(i: ReminderEmailInput): { subject: string; te
       tip ? para(esc(tip), `border-left:3px solid ${PALETTE.gold500};padding-left:12px`) : "",
       button(i.logUrl, "Log hours"),
     ].join("\n"),
-    footer: `You asked for this reminder. <a href="${esc(i.manageUrl)}" style="${EMAIL_STYLE.link}">Manage reminders</a> or <a href="${esc(i.unsubscribeUrl)}" style="${EMAIL_STYLE.link}">unsubscribe</a>.`,
+    footer: `You asked for this reminder. <a href="${esc(i.manageUrl)}" style="${EMAIL_STYLE.link}">Manage reminders</a> or <a href="${esc(i.unsubscribeUrl)}" style="${EMAIL_STYLE.link}">unsubscribe</a>.${i.mailingAddress ? `<br>${esc(i.mailingAddress)}` : ""}`,
   });
 
   return { subject, text, html };

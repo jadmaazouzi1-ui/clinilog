@@ -3,7 +3,11 @@ import type Stripe from "stripe";
 import { allowedPriceIds, getStripe, isStripeTestMode } from "@/lib/billing/stripe";
 import { markBillingEnforced } from "@/lib/billing/enforce";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { handleStripeEvent, type SubLike, type WebhookDeps } from "@/lib/billing/webhook";
+import { handleStripeEvent, type BillingNotice, type SubLike, type WebhookDeps } from "@/lib/billing/webhook";
+import { buildRenewalReminder, buildTrialEnding } from "@/lib/billing/emails";
+import { BILLING_URL, cancelUrl, sendCancelConfirmation } from "@/lib/billing/cancel";
+import { sendEmail } from "@/lib/email/resend";
+import { mailingAddress } from "@/lib/digest/server";
 
 // Stripe calls this directly, so there is no session, no Origin check and no
 // CSRF token. The signature over the raw body is the authentication.
@@ -64,13 +68,32 @@ export async function POST(req: Request) {
       return (data?.user_id as string | undefined) ?? null;
     },
     async currentRow(userId) {
-      const { data } = await admin.from("subscriptions").select("stripe_subscription_id, status").eq("user_id", userId).maybeSingle();
+      const { data } = await admin.from("subscriptions").select("stripe_subscription_id, status, cancel_at_period_end").eq("user_id", userId).maybeSingle();
       return data ?? null;
     },
     allowedPriceIds,
     async upsert(row) {
       const { error } = await admin.from("subscriptions").upsert(row, { onConflict: "user_id" });
       if (error) throw new Error(`upsert ${error.code}`);
+    },
+    async notify(notice: BillingNotice, eventId: string) {
+      const { data } = await admin.auth.admin.getUserById(notice.userId);
+      const to = data.user?.email;
+      if (!to) return;
+      if (notice.kind === "cancelled") {
+        // Same key as the in-app cancel route, so one cancellation sends one email.
+        await sendCancelConfirmation(to, notice.subscriptionId, notice.endsAt);
+        return;
+      }
+      const email =
+        notice.kind === "renewal"
+          ? buildRenewalReminder({ amountCents: notice.amountCents, currency: notice.currency, renewsAt: notice.renewsAt, billingUrl: BILLING_URL, cancelUrl: cancelUrl(notice.userId), mailingAddress: mailingAddress() })
+          : buildTrialEnding({ amountCents: notice.amountCents, currency: notice.currency, interval: notice.interval, firstChargeAt: notice.firstChargeAt, cancelUrl: cancelUrl(notice.userId), mailingAddress: mailingAddress() });
+      const r = await sendEmail({ to, ...email, idempotencyKey: `${notice.kind}-${eventId}` });
+      if (!r.ok) {
+        console.error(`[stripe-webhook] ${notice.kind} email not sent: ${r.status}`);
+        if (r.retryable) throw new Error(`email ${r.status}`);
+      }
     },
   };
 

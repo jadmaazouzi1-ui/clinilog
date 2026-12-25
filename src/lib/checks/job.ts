@@ -29,6 +29,8 @@ export interface JobDeps {
   setStatus(userId: string, kind: string, now: Date, status: "sent" | "failed"): Promise<void>;
   send(to: string, email: { subject: string; text: string; html: string; headers: Record<string, string> }): Promise<void>;
   urls(userId: string): { log: string; manage: string; unsubscribe: string };
+  /** Postal address for the footer, from EMAIL_MAILING_ADDRESS. */
+  mailingAddress?: string | null;
   logError(message: string): void;
 }
 
@@ -83,6 +85,7 @@ export async function runReminderJob(deps: JobDeps, now: Date, batchSize = 100):
           logUrl: urls.log,
           manageUrl: urls.manage,
           unsubscribeUrl: urls.unsubscribe,
+          mailingAddress: deps.mailingAddress ?? null,
         });
 
         try {

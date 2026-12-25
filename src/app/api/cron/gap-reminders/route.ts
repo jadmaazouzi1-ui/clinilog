@@ -3,6 +3,7 @@ import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { runReminderJob, type CandidateUser } from "@/lib/checks/job";
 import { REMINDER_KIND, type LogRow, type ReminderPrefs } from "@/lib/checks/reminder";
 import { unsubscribeUrl } from "@/lib/unsubscribe";
+import { mailingAddress } from "@/lib/digest/server";
 import { SITE_URL } from "@/lib/site";
 import { sendEmail } from "@/lib/email/resend";
 
@@ -111,6 +112,7 @@ export async function GET(request: Request) {
       logError(message) {
         console.error("[gap-reminders]", message);
       },
+      mailingAddress: mailingAddress(),
     },
     now
   );

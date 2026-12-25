@@ -6,6 +6,7 @@ import { billingConfigured } from "@/lib/billing/stripe";
 import { AI_FEATURE_LABELS, PLANS, type AiFeature } from "@/lib/billing/plans";
 import { ManageBillingButton } from "@/components/billing/BillingButtons";
 import TestModeNote from "@/components/billing/TestModeNote";
+import CancelSubscription from "@/components/billing/CancelSubscription";
 
 function date(iso: string | null | undefined) {
   if (!iso) return null;
@@ -74,6 +75,9 @@ export default async function BillingSection({ supabase, userId, justUpgraded }:
 
       <div className="flex flex-wrap items-start gap-2">
         {sub?.stripe_customer_id && ready ? <ManageBillingButton /> : null}
+        {ent.source === "subscription" && sub?.stripe_subscription_id && !sub.cancel_at_period_end && ready ? (
+          <CancelSubscription endsOn={date(sub.current_period_end)} />
+        ) : null}
         {ent.plan === "free" || ent.source === "early_access" ? (
           <Link href="/pricing" className="btn btn-primary">
             {ent.plan === "free" ? "See Pro" : "See plans"}
@@ -82,7 +86,8 @@ export default async function BillingSection({ supabase, userId, justUpgraded }:
       </div>
       {sub?.stripe_customer_id && ready ? (
         <p className="text-xs" style={{ color: "var(--text-muted)", marginTop: "var(--sp-1)" }}>
-          Manage billing opens Stripe, where you can change or cancel your plan, update your card and download invoices.
+          Cancel subscription works right here: one confirmation, and Pro stays on until the end of the period you paid for.
+          Manage billing opens Stripe, where you can also cancel, switch plans, update your card and download invoices.
         </p>
       ) : null}
       <p className="text-xs" style={{ color: "var(--text-muted)", marginTop: "var(--sp-1)" }}>

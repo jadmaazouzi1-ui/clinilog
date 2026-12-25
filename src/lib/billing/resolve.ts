@@ -8,6 +8,7 @@ export interface SubscriptionRow {
   current_period_end: string | null;
   cancel_at_period_end: boolean | null;
   stripe_customer_id?: string | null;
+  stripe_subscription_id?: string | null;
 }
 
 export type PlanSource = "subscription" | "grace" | "early_access" | "billing_off" | "none";
