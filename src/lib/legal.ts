@@ -2,18 +2,17 @@
 // makes every signed-in user accept again before continuing (src/proxy.ts
 // sends them to /legal/accept). Use the date the new text takes effect.
 
-export const LEGAL_VERSION = "2026-12-07";
-export const LEGAL_EFFECTIVE = "Dec 7, 2026";
+export const LEGAL_VERSION = "2026-12-25";
+export const LEGAL_EFFECTIVE = "Dec 25, 2026";
 
 /** Shown on /legal/accept when the version changes. Keep it to what changed. */
 export const LEGAL_CHANGES = [
-  "ClinicLog MD now has a Free plan and a paid Pro plan. The Terms now explain renewal, cancelling, failed payments, price changes and taxes.",
-  "Some features are moving to Pro: the application, interview, letters, fees and gap year trackers, the school match filter, extra PDF exports and higher AI limits. Nothing you saved is deleted, and accounts created before Pro launched keep these features without paying for a while.",
-  "AI features now have a monthly limit per plan.",
-  "Payments are handled by Stripe. The Privacy Policy lists what Stripe receives.",
-  "ClinicLog MD is now open to pre-health students at any school. A Wake Forest email is no longer needed to sign up.",
-  "You can reach us without an account, through the Contact page or by email. The Privacy Policy explains what we keep from support messages and for how long.",
-  "The weekly summary email now arrives on the day and time you choose, Sunday at 6 PM by default, and pauses itself if you have not used ClinicLog MD for about a month. It holds counts only, never your descriptions. Unsubscribing takes effect right away.",
+  "You can now cancel Pro in the app, in Profile, Plan and billing, with one confirmation. We email a confirmation, and Pro stays on until the end of the period you paid for.",
+  "Before you subscribe, the Pricing page shows the price, how often you are charged, that it renews automatically and how to cancel, and you tick a box to agree. We record which version of the Terms you agreed to and when.",
+  "Yearly plans get a reminder email at least 7 days before each renewal. Pro has no trial period.",
+  "AI features now check for signs that you may be in crisis. If they find them, they stop and show free support lines, and we keep only a record that it happened, never your words. AI results are not medical or mental health advice.",
+  "Stories are published only with the author's written consent, which we now record.",
+  "A daily job now deletes data past its retention period. Deleting your account also removes support messages sent from your email address while signed out, and your Stripe customer record. The Privacy Policy now lists every table we store.",
 ]
 
 export const OPERATOR = "Jad Maazouzi";

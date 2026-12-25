@@ -28,7 +28,7 @@ export default function SafetySupport({ variant }: { variant: "block" | "note" }
       {SUPPORT_RESPONSE.body.map((p) => (
         <p key={p} className="text-sm" style={{ marginBottom: "var(--sp-1)" }}>{p}</p>
       ))}
-      <ul className="safety-resources" style={{ marginTop: "var(--sp-15)" }}>
+      <ul style={{ marginTop: "var(--sp-15)", display: "grid", gap: "var(--sp-1)" }}>
         {SUPPORT_RESPONSE.resources.map((r) => (
           <li key={r.label}>
             <a href={r.href} className="link font-semibold" {...(r.href.startsWith("http") ? { rel: "noopener noreferrer" } : {})}>

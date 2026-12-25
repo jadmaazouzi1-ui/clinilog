@@ -19,10 +19,14 @@ export default function CancelSubscription({ endsOn }: { endsOn: string | null }
   const [reasonSent, setReasonSent] = useState(false);
   const confirmRef = useRef<HTMLHeadingElement>(null);
   const doneRef = useRef<HTMLParagraphElement>(null);
+  const openRef = useRef<HTMLButtonElement>(null);
+  // Focus goes back to the Cancel button after "Keep Pro", not on first render.
+  const returnFocus = useRef(false);
 
   useEffect(() => {
     if (step === "confirm") confirmRef.current?.focus();
     if (step === "done") doneRef.current?.focus();
+    if (step === "idle" && returnFocus.current) openRef.current?.focus();
   }, [step]);
 
   async function cancel() {
@@ -88,7 +92,7 @@ export default function CancelSubscription({ endsOn }: { endsOn: string | null }
           <button type="button" className="btn btn-danger" onClick={cancel} disabled={busy}>
             {busy ? "Cancelling" : "Cancel subscription"}
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setStep("idle")} disabled={busy}>
+          <button type="button" className="btn btn-secondary" onClick={() => { returnFocus.current = true; setStep("idle"); }} disabled={busy}>
             Keep Pro
           </button>
         </div>
@@ -98,7 +102,7 @@ export default function CancelSubscription({ endsOn }: { endsOn: string | null }
   }
 
   return (
-    <button type="button" className="btn btn-secondary" onClick={() => setStep("confirm")} aria-expanded={false}>
+    <button ref={openRef} type="button" className="btn btn-secondary" onClick={() => setStep("confirm")}>
       Cancel subscription
     </button>
   );

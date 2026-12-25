@@ -12,7 +12,7 @@ import { SUBSCRIBE_CLICKS, CANCEL_CLICKS } from "../../src/lib/billing/clickPath
 // actually cancelled and the suite can run again. Nothing is ever charged.
 const PRO = { email: process.env.TEST_PRO_EMAIL ?? "", password: process.env.TEST_PRO_PASSWORD ?? "" };
 
-function counter(page: Page) {
+function counter() {
   let n = 0;
   return {
     async click(locator: ReturnType<Page["locator"]>) {
@@ -27,7 +27,7 @@ test("subscribing takes the clicks listed in clickPaths.ts", async ({ page }) =>
   test.skip(!USER_A.email || !USER_A.password, "Set TEST_USER_A_EMAIL and TEST_USER_A_PASSWORD (a Free account)");
   await uiLogin(page, USER_A);
   await page.goto("/dashboard");
-  const c = counter(page);
+  const c = counter();
   await c.click(page.getByRole("link", { name: /^Profile/ }).first());
   await c.click(page.getByRole("link", { name: /See Pro|See plans/ }));
   await c.click(page.getByLabel(/I agree to the Terms of Service/));
@@ -41,7 +41,7 @@ test("cancelling takes no more clicks than subscribing", async ({ page }) => {
   test.skip(!PRO.email || !PRO.password, "Set TEST_PRO_EMAIL and TEST_PRO_PASSWORD (an account with a test Pro subscription)");
   await uiLogin(page, PRO);
   await page.goto("/dashboard");
-  const c = counter(page);
+  const c = counter();
   await c.click(page.getByRole("link", { name: /^Profile/ }).first());
   await c.click(page.getByRole("button", { name: "Cancel subscription" }));
   await expect(page.getByText(/Pro stays on until/)).toBeVisible();

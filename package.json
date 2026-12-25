@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/design-check.mjs",
+    "prebuild": "node scripts/design-check.mjs && node scripts/legal-check.mjs --static",
     "build": "next build",
     "start": "next start",
     "lint": "node scripts/design-check.mjs && eslint",

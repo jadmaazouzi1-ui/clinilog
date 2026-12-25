@@ -1,7 +1,7 @@
 "use server";
 
 // Stories are real accounts from real people, so each one needs the
-// author's written consent to publish (consent_at). Testimonials anywhere on
+// author's written consent to publish (consent_at). Testimonials anywhere on // legal-check: allow (states the rule)
 // the site follow the same rule: written permission and the person's real
 // name, or their consent to be shown anonymously. Never invent one.
 
