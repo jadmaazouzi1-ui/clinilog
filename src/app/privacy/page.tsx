@@ -7,6 +7,7 @@ import Link from "next/link";
 import LegalPage, { Section } from "@/components/LegalPage";
 import { LEGAL_EFFECTIVE, LEGAL_VERSION, OPERATOR } from "@/lib/legal";
 import { CONTACT_PATH, DATA_REQUEST_PATH, SUPPORT_EMAIL, supportMailto } from "@/lib/config/contact";
+import { BROWSER_STORAGE, DATA_MAP, POLICY_CATEGORIES, RETENTION_LABEL } from "@/lib/legal/dataMap";
 
 export const metadata = {
   description: "What ClinicLog MD collects, what the AI features send to Google, and how to export or delete it.",
@@ -23,6 +24,7 @@ const SECTIONS = [
   { id: "retention", title: "How long we keep it" },
   { id: "security", title: "Security" },
   { id: "cookies", title: "Cookies and browser storage" },
+  { id: "tables", title: "Data we store, table by table" },
   { id: "age", title: "Age limit" },
   { id: "international", title: "Where your data is stored" },
   { id: "rights", title: "California, EU and UK rights" },
@@ -72,15 +74,17 @@ export default function PrivacyPage() {
           <li><strong>Profile:</strong> undergraduate school, graduation year, intended specialty, AMCAS target date, committee letter status and notes, and your theme choice.</li>
           <li><strong>Experiences:</strong> title, organization, category, dates, hours, description and reflection for each entry.</li>
           <li><strong>Application tracking:</strong> your school list, secondary prompts and notes, deadlines and fees, interviews and waitlist updates, letters of recommendation (including your recommenders&apos; names), fee waivers, gap-year plans, post-bacc courses and grades, and breaks.</li>
-          <li><strong>AI results:</strong> your archetype result and when it was made. Advisor chats, statement outlines and mock interview results are not saved.</li>
-          <li><strong>Feedback:</strong> anything you send through the Help Center, with the page you sent it from.</li>
+          <li><strong>AI inputs and results:</strong> what you type into an AI feature is sent to Google to get an answer (see <a href="#ai">AI features</a>). We save only your archetype result and when it was made. Advisor chats, statement outlines and mock interview results are not saved.</li>
+          <li><strong>Billing:</strong> if you subscribe to Pro, your Stripe customer and subscription numbers, plan, status, billing period dates, whether it is set to cancel, and which version of the Terms you accepted at checkout and when. Card details go to Stripe, never to us.</li>
+          <li><strong>Feedback:</strong> anything you send through the Help Center, with the page you sent it from, and the reason you give if you choose to tell us why you cancelled.</li>
           <li><strong>Support messages:</strong> what you send through the <Link href="/contact">contact form</Link> or by email: your email address, your name if you give it, the topic and your message, and whether you were signed in. We use them only to answer you.</li>
-          <li><strong>Stories:</strong> if you submit a first-generation story, the name, schools, background and quote you enter. Stories are not linked to your account.</li>
+          <li><strong>Stories:</strong> if you submit a first-generation story, the name, schools, background and quote you enter, and when you agreed that we may publish it. Stories are not linked to your account.</li>
         </ul>
         <h3>What we create automatically</h3>
         <ul>
           <li><strong>Page views:</strong> which page you opened, when, and your account if you are signed in. We do not record your IP address or browser details with page views.</li>
-          <li><strong>Usage counters:</strong> how many times a day you used an AI feature or an export, to enforce daily limits.</li>
+          <li><strong>Usage counters:</strong> how many times you used an AI feature or an export, to enforce plan limits. Your progress through the guided tours and the Overview checks you dismissed.</li>
+          <li><strong>AI safety events:</strong> if something you type into an AI feature looks like you may be in crisis, we show support resources and record only that it happened, which feature, and when. We do not save your message, send it to Google or link the record to your account.</li>
           <li><strong>Abuse protection:</strong> counts of sign-in, sign-up and password reset attempts, AI requests, exports and page views, kept under your IP address (or, for password resets, your email address), to slow down password guessing and stop one network from overusing the service.</li>
           <li><strong>Error reports:</strong> when something breaks on our server, the error message, the page address without anything after the &ldquo;?&rdquo;, and the time. No cookies, form contents or account details.</li>
           <li><strong>Email records:</strong> which emails we sent you and whether they went through, and for the weekly summary, the week it covered and how many in a row went by without you signing in, so we can pause it.</li>
@@ -91,7 +95,7 @@ export default function PrivacyPage() {
         <h3>What we do not keep</h3>
         <ul>
           <li>GPA, MCAT and home state you type on the Schools page stay in your browser and are gone when you leave the page.</li>
-          <li>Files you import are read in your browser. Only the entries you choose to save are stored.</li>
+          <li>CSV files you import are read in your browser and never uploaded. Only the entries you choose to save are stored. ClinicLog MD has no file storage: PDFs and exports are built on your device or sent straight to it, and nothing is kept on our side.</li>
           <li>We do not collect payment details, your location, your contacts or anything from other websites.</li>
         </ul>
       </Section>
@@ -135,6 +139,12 @@ export default function PrivacyPage() {
           </tbody>
         </table>
         <p>
+          Before anything is sent, every AI feature checks your text for signs that you may be in crisis. If it finds
+          clear signs, nothing is sent to Google: you see support resources instead (see{" "}
+          <Link href="/help/struggling">If you are struggling</Link>), and we record only that this happened. If it is
+          unclear, the support resources are shown next to the answer. Clinical writing about patients is not blocked.
+        </p>
+        <p>
           We never send your name, email address or school to Google. Before anything is sent, we also remove email addresses,
           phone numbers, record numbers, Social Security style numbers and dates of birth that we can recognise in your text.
           Names and other details can still get through if you wrote them, so keep them out.
@@ -172,7 +182,7 @@ export default function PrivacyPage() {
             <tr><td>Google (Gemini API)</td><td>AI features</td><td>Only what the <a href="#ai">AI features</a> table lists, only when you use one</td></tr>
             <tr><td>Sentry</td><td>Error tracking, when we turn it on</td><td>Error reports as described in What we collect: the error, the page address without query string, and the time. No account or form data.</td></tr>
             <tr><td>Stripe</td><td>Processes payments and subscriptions for Pro, and runs the billing page where you manage your plan and invoices</td><td>Your email address, an internal account number that links your Stripe customer to your ClinicLog MD account, and the plan you choose. You enter card and billing details directly with Stripe; we never receive your full card number. Stripe also collects device and payment information to prevent fraud, under its own privacy policy.</td></tr>
-            <tr><td>Resend</td><td>Sends weekly summary, reminder and contact form emails</td><td>Your email address and the email&apos;s content: hours and entry counts, and for reminders, entry titles and dates. Never descriptions or reflections. For the contact form, your message, which goes to our support inbox.</td></tr>
+            <tr><td>Resend</td><td>Sends weekly summary, reminder, billing and contact form emails</td><td>Your email address and the email&apos;s content: hours and entry counts, and for reminders, entry titles and dates. Never descriptions or reflections. For billing emails (cancellation confirmation and renewal notices), your plan, price and dates. For the contact form, your message, which goes to our support inbox.</td></tr>
           </tbody>
         </table>
         <p>
@@ -202,7 +212,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>See and edit:</strong> everything you log is on its own page in the app. Edit or delete any entry at any time. Your details are on the Profile page.</li>
           <li><strong>Download:</strong> Profile, Privacy and data, Export my data gives you a JSON file of your profile, entries, school list, interviews, letters, trackers, reminder settings, breaks, tour progress, email records and referrals. You can also download your experiences as a PDF.</li>
-          <li><strong>Delete your account:</strong> Profile, Privacy and data, Delete my account. It removes your account, all your entries and trackers, your feedback, your page view history and the password reset counter for your email right away.</li>
+          <li><strong>Delete your account:</strong> Profile, Privacy and data, Delete my account. It cancels any Pro subscription and deletes your Stripe customer record, then removes your account, all your entries and trackers, your feedback, support messages tied to your account or sent from your email address, your email settings and records, your AI usage counts, your page view history and the password reset counter for your email, right away. Stripe keeps the invoices and payment records the law requires it to keep. We have no mailing list beyond these account emails, so deleting your account stops every email.</li>
           <li>
             <strong>Weekly summary email:</strong> on by default, sent once a week (Sundays at 6 PM in your time zone unless
             you choose another day and time in Profile). It holds counts and dates only: hours and entries this week, your
@@ -220,8 +230,9 @@ export default function PrivacyPage() {
       <Section id="retention" n={num()} title="How long we keep it">
         <ul>
           <li>Your account data stays until you delete it or delete your account.</li>
-          <li>Support messages you send while signed in are deleted with your account. Messages sent while signed out are kept for up to 2 years so we can follow up, then deleted. Ask us to delete yours sooner.</li>
-          <li>When you delete something, it leaves the live database right away. Our database provider keeps backups for a limited time, so a deleted item can remain in a backup until that backup expires. We do not restore deleted accounts from backups.</li>
+          <li>Support messages are deleted with your account, including ones sent from your email address while signed out. Other messages sent while signed out are deleted automatically 2 years after they arrive, by a job that runs every day. Ask us to delete yours sooner.</li>
+          <li>AI safety event records (feature and time only) are deleted after 1 year.</li>
+          <li>When you delete something, it leaves the live database right away. Our database provider, Supabase, keeps backups of the database for up to 7 days, so a deleted item can remain in a backup until it expires. We do not restore deleted accounts from backups.</li>
           <li>Abuse protection counters kept under an IP address are not tied to your account and are not removed when you delete it. They hold only a count and a time. Error reports are kept by Sentry for up to 90 days.</li>
           <li>Stories you submitted are not linked to your account, so deleting your account does not remove them. Ask us through the <Link href={DATA_REQUEST_PATH}>contact form</Link> and we will remove yours.</li>
           <li>Netlify keeps its request logs, and Google keeps AI inputs, under their own policies.</li>
@@ -250,21 +261,45 @@ export default function PrivacyPage() {
             <tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Why</th></tr>
           </thead>
           <tbody>
-            <tr><td>sb-&hellip;-auth-token</td><td>Cookie</td><td>Keeps you signed in</td></tr>
-            <tr><td>cliniclog_ref</td><td>Cookie, 30 days</td><td>Remembers a classmate&apos;s referral code from a sign-up link until you sign in</td></tr>
-            <tr><td>cliniclog-theme</td><td>Browser storage</td><td>Remembers light or dark mode</td></tr>
+            {BROWSER_STORAGE.map((c) => (
+              <tr key={c.name}><td>{c.name}</td><td>{c.type}</td><td>{c.purpose}</td></tr>
+            ))}
           </tbody>
         </table>
         <p>
-          That is all. We use no analytics, advertising or tracking cookies, and load no scripts from other companies. Fonts
-          are served from our own site.
+          That is all, and each one is needed for the feature it serves, so there is no cookie banner. We use no
+          analytics, advertising or tracking cookies, and load no scripts from other companies. Fonts are served from our
+          own site. Page view counts are kept in our own database, as described above, without cookies.
         </p>
+      </Section>
+
+      <Section id="tables" n={num()} title="Data we store, table by table">
+        <p>
+          Every table in our database, what it holds, why, who else receives it and how long it is kept. This list is
+          generated from the same file our build checks against the database, so it cannot fall behind it.
+        </p>
+        <table className="table">
+          <thead>
+            <tr><th scope="col">Data</th><th scope="col">Category</th><th scope="col">Why</th><th scope="col">Also received by</th><th scope="col">Kept</th></tr>
+          </thead>
+          <tbody>
+            {DATA_MAP.map((t) => (
+              <tr key={t.table}>
+                <td>{t.table.replace(/_/g, " ")}</td>
+                <td>{POLICY_CATEGORIES[t.category].label}</td>
+                <td>{t.purpose}</td>
+                <td>{t.recipients.length ? t.recipients.join("; ") : "No one"}</td>
+                <td>{RETENTION_LABEL[t.retention]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Section>
 
       <Section id="age" n={num()} title="Age limit">
         <p>
-          You must be 18 or older to use ClinicLog MD. We do not knowingly collect data from anyone under 18. If you
-          believe someone under 18 has an account, tell us and we will delete it.
+          You must be 18 or older to use ClinicLog MD, and you confirm this when you sign up. We do not knowingly collect
+          data from anyone under 18. If you believe someone under 18 has an account, tell us and we will delete it.
         </p>
       </Section>
 

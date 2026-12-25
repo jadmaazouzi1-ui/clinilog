@@ -1,0 +1,9 @@
+# ClinicLog MD legal risk audit
+
+Audit date: 25 Dec 2026. Scope: the "vibe coded app" lawsuit traps in the brief. Status is what the audit found before this pass; the fix column says what changed. **None of this replaces review by a licensed attorney.**
+
+| # | Risk | Status before | Evidence | Fix applied |
+|---|---|---|---|---|
+| 1 | Privacy Policy and Terms exist, are linked, show effective date and version | OK | `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `src/components/LegalPage.tsx` ("Effective ... Version ..."), links in `PublicPage` footer, sidebar, sign-up checkbox, email footers | (in progress) |
+| 2 | Privacy Policy is accurate against the real data | PARTIAL | Missing: billing fields stored in `subscriptions`, `cliniclog-install-dismissed` local storage, AI inputs as a category, tour and dismissal data. Promised "signed-out support messages deleted after 2 years" with no job doing it | (in progress) |
+| 2b | Policy cannot silently fall behind the schema | MISSING | No check existed | (in progress) |

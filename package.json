@@ -17,6 +17,7 @@
     "test:polish": "playwright test -c playwright.polish.config.ts",
     "test:checks": "playwright test -c playwright.checks.config.ts",
     "design-check": "node scripts/design-check.mjs",
+    "legal-check": "node scripts/legal-check.mjs",
     "security-check": "bash scripts/security-check.sh",
     "stripe:setup": "node --env-file=.env.local scripts/stripe-setup.ts"
   },
