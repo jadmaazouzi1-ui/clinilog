@@ -38,6 +38,10 @@ function contentSecurityPolicy(nonce: string) {
     "worker-src 'self'",
     "manifest-src 'self'",
     ...(isDev ? [] : ["upgrade-insecure-requests"]),
+    // Violations go to /api/csp-report: report-to for current browsers,
+    // report-uri for older ones.
+    "report-uri /api/csp-report",
+    "report-to csp-endpoint",
   ].join("; ");
 }
 
