@@ -115,16 +115,12 @@ export async function checkAuthRateLimit(
 
 // Client IP for per-IP limits. Only headers the host sets itself can be
 // trusted: Netlify sets x-nf-client-connection-ip and overwrites any value a
-// client sends. x-vercel-forwarded-for is trusted only when running on
-// Vercel; on Netlify a client could set it to anything and get a fresh limit
+// client sends. Other hosts' headers (x-vercel-forwarded-for, x-real-ip) are
+// ignored, since a client could set them to anything and get a fresh limit
 // with every request. x-forwarded-for is a last resort, last hop only.
 export function clientIpFrom(headersList: Headers): string {
   const netlify = headersList.get("x-nf-client-connection-ip");
   if (netlify) return netlify.trim().slice(0, 64);
-  if (process.env.VERCEL) {
-    const vercel = headersList.get("x-vercel-forwarded-for");
-    if (vercel) return vercel.split(",")[0].trim().slice(0, 64);
-  }
   const fwd = headersList.get("x-forwarded-for");
   if (fwd) {
     const hops = fwd.split(",").map((h) => h.trim()).filter(Boolean);

@@ -89,7 +89,7 @@ Full name and undergraduate school were removed from every prompt on 21 Nov 2026
 - Weekly summary (`src/app/api/cron/weekly-digest/route.ts`, rules in `src/lib/digest/`), updated 7 Dec 2026. Uses only: entry category, hours, start and end dates, logged date, and whether a description exists (yes/no); graduation year and AMCAS target date; account creation date; last sign-in, last page visit and last entry date (to pause after 4 ignored summaries); and the schedule in `digest_prefs`. The email shows hours and entries this week, totals, benchmark progress, one next step and a streak. Never descriptions, reflections, titles, organizations or any free text. On by default, sent at the user's chosen local day and hour (default Sunday 6 PM). Gap reminders are skipped while the summary is on. One-click unsubscribe (RFC 8058) without sign-in.
 - Gap reminders (`src/lib/checks/reminder.ts`, `src/app/api/cron/gap-reminders/route.ts`): off unless the user turns them on. Content includes entry titles, dates and totals, never descriptions.
 - Both carry a one-click unsubscribe (`src/app/api/unsubscribe/route.ts`).
-- Both are scheduled in `vercel.json`, which Netlify does not read; whether they are currently sending is unconfirmed (flagged separately).
+- Both run as Netlify scheduled functions (`netlify/functions/digest-hourly.mts` hourly, `netlify/functions/gap-reminders-daily.mts` at 22:00 UTC). The old `vercel.json` copy of these schedules was removed on 26 Dec 2026.
 
 ## 3. Retention and deletion
 - **Deleting an entry** deletes the row immediately (`src/app/dashboard/actions.ts`). Other trackers likewise.
