@@ -1,0 +1,3 @@
+# ZAP rule overrides (rule id, action, reason). Keep this list short and explained.
+10055	WARN	CSP: style-src 'unsafe-inline' is kept on purpose (style attributes); scripts use a nonce
+10096	IGNORE	Timestamp disclosure: build ids and cache headers, not server internals
