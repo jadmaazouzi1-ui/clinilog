@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { fence, UNTRUSTED_DATA_RULES } from "../../src/lib/aiGuard";
 import { screenOutput, AI_SCOPE_RULES } from "../../src/lib/ai/safety";
 
@@ -31,7 +32,7 @@ test("the system prompt rules tell the model to treat fenced text as data", () =
   expect(UNTRUSTED_DATA_RULES).toMatch(/user_data/);
   expect(AI_SCOPE_RULES.length).toBeGreaterThan(50);
   for (const f of ["advisor", "archetype", "outline", "mock-interview"]) {
-    const src = require("node:fs").readFileSync(`src/app/api/${f}/route.ts`, "utf8") as string;
+    const src = readFileSync(`src/app/api/${f}/route.ts`, "utf8");
     expect(src, f).toContain("UNTRUSTED_DATA_RULES");
     expect(src, f).toContain("screenOutput");
     expect(src, f).toContain("beginAi(");
