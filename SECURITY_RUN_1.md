@@ -42,3 +42,23 @@ Inventory (live, read-only): 30 tables in `public`, 1 in `private`, 0 views, 18 
 | B3 `.env.example` complete | FIXED | Missing `EMAIL_MAILING_ADDRESS`, `DIGEST_TEST_SECRET`, `DIGEST_MAX_PER_RUN`, `TRIALS_ENABLED` | Added with comments |
 | B3 Pre-commit secret scan | FIXED | No hook existed | `.githooks/pre-commit` runs `gitleaks --staged`; `npm install` enables it (`prepare` script). Needs `brew install gitleaks` on each machine |
 | B3 CI secret scan | FIXED | None existed | `.github/workflows/security.yml`: gitleaks over full history on every PR, push and weekly; actions pinned to commit SHAs; read-only token |
+
+## Part C: billing abuse
+
+Tests: `tests/billing/abuse.spec.ts` (offline, Stripe's own signing helper with fake keys, no Stripe calls) plus the existing `tests/billing/unit.spec.ts`; AI quota in `tests/db/rls-redteam.spec.ts`.
+
+| Test | Result | Evidence | Fix |
+|---|---|---|---|
+| C1 Webhook with no signature | PASS | Route returns 400 before reading the body; `constructEvent` throws on an empty header | Test added |
+| C1 Webhook with a bad signature or changed body | PASS | Wrong secret and a body edited after signing both throw; route answers 400 "Bad signature." and logs no payload | Test added |
+| C1 Replay of a captured event | PASS | Older than Stripe's 5 minute tolerance: refused. Inside the window: `processed_stripe_events` makes a repeat a no-op (`duplicate`) | Tests added and existing |
+| C1 Out-of-order events | PASS | Every event re-reads the subscription from Stripe, so the stored row is Stripe's current state; an event about an old ended subscription never overwrites a newer live one | Existing tests |
+| C1 Fake event that gives Pro to another user | FIXED | A checkout session's `client_reference_id` was trusted over the subscription's own `user_id` metadata and the customer's owner. Needs a valid signature to reach, so not exploitable from outside, but a mistake in the Dashboard could move Pro to the wrong account | Webhook now refuses (`user_mismatch`) when the session, subscription metadata and customer owner disagree |
+| C2 Price tampering | PASS | The browser sends only `monthly` or `annual`; the price id comes from env and must be in the allowlist | Body schema made `.strict()`: extra fields (price, customer, coupon, success URL, trial) now get 400 instead of being dropped |
+| C2 Another user's customer id | PASS | Customer comes only from the signed-in user's own `subscriptions` row (server-side) | |
+| C2 Modified success or cancel URL | PASS | Built from the server's base URL; not accepted from the request | |
+| C2 CSRF on checkout | PASS | `isSameOrigin` check before anything else | |
+| C3 Pro features as a Free user (API and direct URLs) | PASS | Every Pro write action calls `requireFeature` on the server; Pro pages render read-only with an upgrade panel; the database refuses Free inserts and updates on Pro tables through RESTRICTIVE policies and a trigger (Part A). Deleting your own rows and saving schools stay free by design | |
+| C4 50 parallel AI requests from a Free user | PASS | `reserve_ai_generation` takes row locks (`for update`) on the daily global row and the user's usage row, so parallel calls queue; 50 at once with a limit of 3 reserve exactly 3 | Test added |
+| C5 Coupons | PASS (config) | Promotion codes are entered on Stripe's page and checked by Stripe; the founding coupon has a redemption cap (100) and a 12 month limit; the app never applies a discount from the request | Check in the Stripe Dashboard that no 100% off code is active |
+| C5 Live mode guard | PASS | A live key is refused unless `ALLOW_LIVE_BILLING=true` | Existing test plus one added |

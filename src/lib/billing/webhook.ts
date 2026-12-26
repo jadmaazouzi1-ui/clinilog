@@ -146,7 +146,7 @@ export function toRow(sub: SubLike, userId: string, now = new Date()): Subscript
   };
 }
 
-export type WebhookOutcome = "duplicate" | "ignored" | "synced" | "skipped_stale" | "no_user" | "not_pro_product";
+export type WebhookOutcome = "duplicate" | "ignored" | "synced" | "skipped_stale" | "no_user" | "not_pro_product" | "user_mismatch";
 
 function iso(seconds: unknown): string | null {
   return typeof seconds === "number" && seconds > 0 ? new Date(seconds * 1000).toISOString() : null;
@@ -217,6 +217,14 @@ export async function handleStripeEvent(event: EventLike, deps: WebhookDeps): Pr
   if (!userId || !customerId) {
     await deps.markProcessed(event.id, event.type);
     return "no_user";
+  }
+  // Every source that names a user must agree. The server sets the user on
+  // the checkout session, the subscription metadata and the customer row; a
+  // disagreement means a mistake or tampering, and never moves Pro to someone.
+  const owner = await deps.userIdForCustomer(customerId);
+  if ((sub.metadata?.user_id && sub.metadata.user_id !== userId) || (owner && owner !== userId)) {
+    await deps.markProcessed(event.id, event.type);
+    return "user_mismatch";
   }
 
   const existing = await deps.currentRow(userId);

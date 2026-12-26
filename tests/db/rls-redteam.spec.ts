@@ -250,3 +250,24 @@ test.describe("catalog rules (fail the build on a new unsafe table or function)"
     expect(t.rows[0]).toEqual({ anon_sel: false, anon_exec: false, auth_exec: false });
   });
 });
+
+test.describe("AI quota cannot be exceeded", () => {
+  test("50 parallel requests from one Free user reserve exactly the limit", async () => {
+    const U = "eeeeeeee-0000-4000-8000-00000000000e";
+    await addUser(db, U, "quota@example.test");
+    const results = await Promise.all(
+      Array.from({ length: 50 }, () =>
+        db.query<{ r: { ok: boolean } }>(`select public.reserve_ai_generation($1, 'advisor', 3, 3, 1000) as r`, [U]),
+      ),
+    );
+    const ok = results.filter((x) => x.rows[0].r.ok).length;
+    expect(ok).toBe(3);
+    const row = await db.query<{ count: number; day_count: number }>(`select count, day_count from public.ai_usage where user_id = $1`, [U]);
+    expect(row.rows[0]).toEqual({ count: 3, day_count: 3 });
+  });
+  test("the function locks the usage rows, so parallel connections queue instead of racing", async () => {
+    const r = await db.query<{ src: string }>(`select prosrc as src from pg_proc where proname = 'reserve_ai_generation'`);
+    expect(r.rows[0].src).toMatch(/from public\.ai_global_daily where day = v_today for update/);
+    expect(r.rows[0].src).toMatch(/from public\.ai_usage where user_id = p_user and period_start = v_period for update/);
+  });
+});

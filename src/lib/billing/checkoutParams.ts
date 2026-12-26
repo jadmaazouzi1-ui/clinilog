@@ -1,4 +1,12 @@
 import type Stripe from "stripe";
+import { z } from "zod";
+
+/**
+ * The only fields the browser may send to start checkout. Strict: a request
+ * that also names a price, customer, coupon or return URL is refused rather
+ * than quietly trimmed, because the server chooses all of those.
+ */
+export const CheckoutBody = z.object({ interval: z.enum(["monthly", "annual"]), acceptTerms: z.literal(true) }).strict();
 
 export type CheckoutInput = {
   customerId: string;
