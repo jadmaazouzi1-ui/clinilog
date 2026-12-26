@@ -236,6 +236,11 @@ test.describe("catalog rules (fail the build on a new unsafe table or function)"
     const r = await db.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef and has_function_privilege('anon', p.oid, 'execute') order by 1`);
     expect(r.rows.map((x) => (x as { proname: string }).proname)).toEqual(["check_auth_rate_limit"]);
   });
+  test("policies call auth.uid() once per query, not once per row", async () => {
+    const r = await db.query(`select polrelid::regclass::text as t, polname from pg_policy
+      where regexp_replace(coalesce(pg_get_expr(polqual, polrelid), '') || ' ' || coalesce(pg_get_expr(polwithcheck, polrelid), ''), '\\( SELECT auth\\.uid\\(\\) AS uid\\)', '', 'g') like '%auth.uid()%'`);
+    expect(r.rows).toEqual([]);
+  });
   test("every SECURITY DEFINER function pins its search_path", async () => {
     const r = await db.query(`select proname from pg_proc where pronamespace = 'public'::regnamespace and prosecdef and not exists (select 1 from unnest(coalesce(proconfig, '{}')) c where c like 'search_path=%')`);
     expect(r.rows).toEqual([]);
