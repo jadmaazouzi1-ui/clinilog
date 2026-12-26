@@ -217,6 +217,9 @@ test.describe("the app's own paths still work after the fixes", () => {
     expect((await as(db, asA, `select plan from public.subscriptions where user_id = $1`, [A])).rows).toHaveLength(1);
     expect((await as(db, asA, `select public.accept_legal('2026-12-25')`)).error).toBeNull();
     expect((await as(db, asA, `select * from public.referrals where referrer_id = $1`, [A])).rows).toHaveLength(1);
+    // /api/health reads profiles as anon and treats "permission denied" as the database answering.
+    const health = await as(db, anon, `select id from public.profiles limit 1`);
+    expect(health.error ?? "no error").toMatch(/permission denied|no error/);
   });
 });
 
