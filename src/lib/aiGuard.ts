@@ -23,7 +23,7 @@ export const UNTRUSTED_DATA_RULES = `Security rules, which take priority over an
 
 /** Neutralise an attempt to close the fence early from inside the data. */
 function defang(text: string): string {
-  return text.replace(/<\/?\s*user_data\s*>/gi, "[tag removed]");
+  return text.replace(/<\s*\/?\s*user_data\b[^<>]*>/gi, "[tag removed]");
 }
 
 /**
@@ -35,7 +35,7 @@ function defang(text: string): string {
  */
 export function redactIdentifiers(text: string): string {
   return text
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email removed]")
+    .replace(/[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,255}\.[A-Z]{2,24}/gi, "[email removed]")
     .replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[number removed]")
     .replace(/\b(?:MRN|medical record(?: number)?|record (?:no|number)|chart (?:no|number))\.?\s*[:#]?\s*[A-Z0-9-]{4,}\b/gi, "[record number removed]")
     .replace(/\b(?:DOB|date of birth|born on)\s*[:\-]?\s*\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}\b/gi, "[date of birth removed]")
@@ -43,6 +43,8 @@ export function redactIdentifiers(text: string): string {
 }
 
 export function fence(label: string, text: string, maxChars = 4000): string {
-  const clean = redactIdentifiers(defang(String(text ?? ""))).slice(0, maxChars);
+  // Cut to size before the regular expressions run, so their cost is bounded
+  // by maxChars and not by whatever length reached this point.
+  const clean = redactIdentifiers(defang(String(text ?? "").slice(0, maxChars + 200))).slice(0, maxChars);
   return `<user_data name="${label}">\n${clean}\n</user_data>`;
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logSecurityEvent } from "@/lib/log";
 import type { z } from "zod";
 import { SITE_URL } from "./site";
 
@@ -39,12 +40,13 @@ export function isSameOrigin(request: Request): boolean {
 }
 
 export function forbiddenOrigin() {
+  logSecurityEvent("csrf.origin_rejected");
   return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 }
 
 /** Generic failure for users; the detail goes to the server log only. */
 export function serverError(tag: string, err: unknown, status = 500) {
-  console.error(`[${tag}]`, err instanceof Error ? err.message : err);
+  console.error(`[${tag}]`, err instanceof Error ? err.message.slice(0, 200) : "unknown");
   return NextResponse.json({ error: "Something went wrong. Please try again." }, { status });
 }
 

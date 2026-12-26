@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/design-check.mjs && node scripts/legal-check.mjs --static",
+    "prebuild": "node scripts/design-check.mjs && node scripts/legal-check.mjs --static && npm run test:db",
     "build": "next build",
     "start": "next start",
     "lint": "node scripts/design-check.mjs && eslint",
@@ -19,7 +19,12 @@
     "design-check": "node scripts/design-check.mjs",
     "legal-check": "node scripts/legal-check.mjs",
     "security-check": "bash scripts/security-check.sh",
-    "stripe:setup": "node --env-file=.env.local scripts/stripe-setup.ts"
+    "stripe:setup": "node --env-file=.env.local scripts/stripe-setup.ts",
+    "test:db": "playwright test -c playwright.db.config.ts",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "secrets:scan": "gitleaks git . --redact --no-banner --config .gitleaks.toml",
+    "secrets:build": "node scripts/scan-build-secrets.mjs",
+    "test:unit": "playwright test tests/unit tests/billing/unit.spec.ts tests/billing/abuse.spec.ts tests/security/unit.spec.ts"
   },
   "dependencies": {
     "@google/generative-ai": "0.24.1",
@@ -34,6 +39,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "1.61.0",
     "@tailwindcss/postcss": "4.3.0",
     "@types/node": "20.19.41",
@@ -41,6 +47,7 @@
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.3",
+    "eslint-plugin-security": "^4.2.1",
     "tailwindcss": "4.3.0",
     "typescript": "5.9.3"
   }

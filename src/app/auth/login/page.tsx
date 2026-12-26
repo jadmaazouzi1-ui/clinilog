@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { logSecurityEvent } from "@/lib/log";
+import { knownAuthMessage } from "@/lib/authMessages";
 import AuthFrame from "@/components/AuthFrame";
 import { Notice } from "@/components/ui";
 import Link from "next/link";
@@ -23,7 +25,7 @@ export default async function LoginPage({
   if (existingUser) redirect("/dashboard");
 
   const params = await searchParams;
-  const pageError = params?.error;
+  const pageError = knownAuthMessage(params?.error);
   const view = params?.view;
   const sent = params?.sent;
 
@@ -44,7 +46,8 @@ export default async function LoginPage({
 
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      console.error("[login]", error.message);
+      // The email is never logged; Supabase's error code says why.
+      logSecurityEvent("auth.login_failed", { reason: error.code ?? "unknown", status: error.status });
       redirect(`/auth/login?error=${encodeURIComponent("Incorrect email or password, or the email is not yet confirmed.")}`);
     }
     redirect("/dashboard");
@@ -63,6 +66,7 @@ export default async function LoginPage({
 
     // The reset link points at the canonical origin, never at the request's
     // Host header, which the client controls and could aim at another domain.
+    logSecurityEvent("auth.password_reset_requested", { outcome: ipLimit.allowed && emailLimit.allowed ? "sent" : "rate_limited" });
     if (ipLimit.allowed && emailLimit.allowed && email) {
       await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${SITE_URL}/auth/callback?next=/auth/reset-password`,
@@ -76,7 +80,7 @@ export default async function LoginPage({
 
   const errorNotice = pageError ? (
     <div style={{ marginBottom: "var(--sp-3)" }}>
-      <Notice tone="danger">{decodeURIComponent(pageError)}</Notice>
+      <Notice tone="danger">{pageError}</Notice>
     </div>
   ) : null;
 

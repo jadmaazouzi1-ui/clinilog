@@ -1,4 +1,5 @@
-# Weekly pull requests for npm packages with security fixes or new versions.
+# Weekly pull requests for dependency and GitHub Actions updates, grouped so
+# there are a few PRs a week, not dozens. Security fixes open right away.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,3 +10,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

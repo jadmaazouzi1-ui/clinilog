@@ -3,8 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 
 // Uptime check for UptimeRobot or similar: 200 when the app and database
 // answer, 503 when the database does not. Public, read-only, and it returns
-// no data: the query reads one row id under the anonymous key, which RLS
-// limits to nothing, so it only proves the database responds.
+// no data. The query runs under the anonymous key, which holds no read grant
+// on profiles (security run 1), so the expected answer is "permission denied"
+// (42501): that error comes from Postgres itself, so it proves the database
+// responds. A timeout, network failure or any other error means it does not.
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -15,7 +17,7 @@ export async function GET() {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { error } = await db.from("profiles").select("id").limit(1).abortSignal(AbortSignal.timeout(4000));
-    if (error) database = "error";
+    if (error && error.code !== "42501") database = "error";
   } catch {
     database = "error";
   }

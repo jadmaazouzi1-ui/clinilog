@@ -1,0 +1,25 @@
+# gitleaks config for ClinicLog MD. Extends the default rules.
+# Every allowlist entry says why it is safe.
+title = "ClinicLog MD"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known safe matches"
+paths = [
+  # Build output and local caches: never committed (see .gitignore), and the
+  # one historical commit of a build folder (ab74b77) held only the public
+  # Supabase anon key and per-build Next.js keys that are no longer used.
+  '''(^|/)\.next(-rootowned[^/]*)?/''',
+  '''(^|/)tmp/clinilog-next-build/''',
+  '''(^|/)\.netlify/''',
+  '''(^|/)node_modules/''',
+  # Separate side project, untracked, has its own .gitignore.
+  '''(^|/)tiktok-bot/''',
+]
+regexTarget = "line"
+regexes = [
+  # SHA-256 hash of the rate limit secret (not the secret) stored by design.
+  '''rate_limit_secret_sha256', '[0-9a-f]{64}''',
+]

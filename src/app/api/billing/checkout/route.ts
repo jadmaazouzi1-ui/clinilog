@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { allowedPriceIds, appUrl, getStripe, priceIdFor } from "@/lib/billing/stripe";
 import { getEntitlements } from "@/lib/billing/entitlements";
-import { checkoutSessionParams } from "@/lib/billing/checkoutParams";
+import { checkoutSessionParams, CheckoutBody } from "@/lib/billing/checkoutParams";
 import { markBillingEnforced } from "@/lib/billing/enforce";
 import { LEGAL_VERSION } from "@/lib/legal";
 import { checkUserRateLimit } from "@/lib/rateLimit";
@@ -12,7 +12,7 @@ import { forbiddenOrigin, isSameOrigin, readJson, secondsUntilUtcMidnight, serve
 
 // acceptTerms is the checkbox next to Subscribe: the price, renewal and how to
 // cancel are shown beside it. Without it no checkout starts.
-const Body = z.object({ interval: z.enum(["monthly", "annual"]), acceptTerms: z.literal(true) });
+const Body = CheckoutBody;
 
 /** Starts Stripe Checkout for Pro. The browser only names the interval; the price id comes from env. */
 export async function POST(req: Request) {
