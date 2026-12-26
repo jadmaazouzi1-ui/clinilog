@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/design-check.mjs && node scripts/legal-check.mjs --static",
+    "prebuild": "node scripts/design-check.mjs && node scripts/legal-check.mjs --static && npm run test:db",
     "build": "next build",
     "start": "next start",
     "lint": "node scripts/design-check.mjs && eslint",
@@ -19,7 +19,8 @@
     "design-check": "node scripts/design-check.mjs",
     "legal-check": "node scripts/legal-check.mjs",
     "security-check": "bash scripts/security-check.sh",
-    "stripe:setup": "node --env-file=.env.local scripts/stripe-setup.ts"
+    "stripe:setup": "node --env-file=.env.local scripts/stripe-setup.ts",
+    "test:db": "playwright test -c playwright.db.config.ts"
   },
   "dependencies": {
     "@google/generative-ai": "0.24.1",
@@ -34,6 +35,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "1.61.0",
     "@tailwindcss/postcss": "4.3.0",
     "@types/node": "20.19.41",
