@@ -82,3 +82,13 @@ Tests: `tests/unit/auth-flows.spec.ts` plus the existing `tests/security/unit.sp
 | D3 CSRF on server actions | PASS | Next.js server actions compare Origin with Host and refuse a mismatch (built in, no `allowedOrigins` widening in `next.config`) | |
 | D3 CSRF on mutating API routes | PASS, one fix | Every POST, PUT, PATCH and DELETE route checks the origin (`isSameOrigin` or `settingsRequest`), a Stripe signature, a cron secret or a signed link. Only sign-out was missing | Test fails on any new mutating route without a guard |
 | D3 Cookie flags | PASS | Supabase session cookies: `Secure` in production, `SameSite=Lax`, `Path=/`. Not `HttpOnly`, by Supabase's design: the browser client reads the session. XSS is the risk that matters for that, covered by the CSP | |
+
+## Needs your hands
+
+1. **Turn on the CI workflow.** GitHub refuses workflow files from the saved token (no `workflow` scope), so it is at `ci/security.yml`. Move it with `git mv ci/security.yml .github/workflows/security.yml`, commit and push from a session or token that has the `workflow` scope (or paste it in GitHub's web editor under `.github/workflows/`).
+2. **Review and apply** `supabase/migrations/20261226120000_security_run_1_access_control.sql` (rollback in `supabase/rollback/`). Nothing was applied to the live database.
+3. **Keys to rotate:** none required. No server secret was ever committed. Optional: rotate `RATE_LIMIT_SECRET` if it was short, since its SHA-256 hash is in git.
+4. **Supabase dashboard:** turn on leaked password protection (Authentication, then Sign In / Providers, then Email); confirm "Confirm email" is on; consider a shorter JWT expiry (Authentication, then Sessions).
+5. **Stripe Dashboard:** check that no active promotion code gives 100% off forever.
+6. **Live auth timing and token tests** need a separate Supabase test project with test accounts; this run did not touch production auth.
+7. Run `brew install gitleaks` on any other machine you commit from, so the pre-commit hook scans there too.
