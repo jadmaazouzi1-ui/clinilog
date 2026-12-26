@@ -44,6 +44,11 @@ test("stored text is stripped of tags before it reaches the database", () => {
   for (const p of PAYLOADS) expect(sanitizeText(p, 500), p).not.toMatch(/<script|<img|<svg|javascript:/i);
 });
 
+test("clinical comparisons with < and > are kept as typed", () => {
+  for (const t of ["BP < 120 and HR > 60", "Na<135, K>5.5", "GCS <8 on arrival", "<5 min door to needle", "INR 2-3 (target >2)", "a -> b <- c"])
+    expect(sanitizeText(t, 500)).toBe(t);
+});
+
 test("the only raw HTML sink in the app is the fixed theme script", () => {
   const hits: string[] = [];
   const walk = (d: string) => readdirSync(d, { withFileTypes: true }).forEach((e) => {
