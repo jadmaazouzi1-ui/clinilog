@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { buildSupportEmail, buildConfirmationEmail } from "../../src/lib/contact";
 import { esc } from "../../src/lib/emailBrand";
@@ -9,6 +9,9 @@ import { sanitizeText } from "../../src/lib/sanitize";
 // the places to check are HTML the server builds as strings (emails, the
 // cancel link page) and any raw HTML sink in the app.
 const PAYLOADS = [
+  `<scr<script>ipt>alert(1)</scr</script>ipt>`,
+  `<<img src=x>img src=x onerror=alert(1)>`,
+  `java<b>javascript:</b>script:alert(1)`,
   `<script>alert(1)</script>`,
   `<img src=x onerror=alert(1)>`,
   `"><svg onload=alert(1)>`,
@@ -41,10 +44,10 @@ test("stored text is stripped of tags before it reaches the database", () => {
 
 test("the only raw HTML sink in the app is the fixed theme script", () => {
   const hits: string[] = [];
-  const walk = (d: string) => readdirSync(d).forEach((n) => {
-    const p = join(d, n);
-    if (statSync(p).isDirectory()) return walk(p);
-    if (/\.(tsx?|jsx?)$/.test(n) && /dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|document\.write/.test(readFileSync(p, "utf8"))) hits.push(p);
+  const walk = (d: string) => readdirSync(d, { withFileTypes: true }).forEach((e) => {
+    const p = join(d, e.name);
+    if (e.isDirectory()) return walk(p);
+    if (/\.(tsx?|jsx?)$/.test(e.name) && /dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|document\.write/.test(readFileSync(p, "utf8"))) hits.push(p);
   });
   walk("src");
   expect(hits).toEqual(["src/app/layout.tsx"]);

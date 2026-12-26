@@ -8,12 +8,19 @@ export function sanitizeText(input: unknown, maxLen: number): string {
   // Bound the work the patterns below can do: tags only make text shorter, so
   // anything past a generous multiple of maxLen can never be kept anyway.
   let s = input.length > maxLen * 4 + 1000 ? input.slice(0, maxLen * 4 + 1000) : input;
-  // Remove complete script/style blocks including their content.
-  s = s.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-  // Strip any remaining tags but keep their inner text.
-  s = s.replace(/<[^<>]*>/g, "");
-  // Neutralize inline event-handler / javascript: fragments that survive tag stripping.
-  s = s.replace(/javascript:/gi, "");
+  // Repeat until nothing changes: one pass can assemble a new tag from the
+  // pieces around a removed one ("<scr<script>ipt>" becomes "<script>").
+  // Every pass that changes s makes it shorter, so this always ends.
+  let prev: string;
+  do {
+    prev = s;
+    // Remove complete script/style blocks including their content.
+    s = s.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+    // Strip any remaining tags but keep their inner text.
+    s = s.replace(/<[^<>]*>/g, "");
+    // Neutralize javascript: fragments that survive tag stripping.
+    s = s.replace(/javascript:/gi, "");
+  } while (s !== prev);
   // Drop control characters except newline/tab.
   // eslint-disable-next-line no-control-regex
   s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
