@@ -12,6 +12,8 @@ const PAYLOADS = [
   `<scr<script>ipt>alert(1)</scr</script>ipt>`,
   `<<img src=x>img src=x onerror=alert(1)>`,
   `java<b>javascript:</b>script:alert(1)`,
+  `note <script src=//x`,
+  `<svg/onload=alert(1)`,
   `<script>alert(1)</script>`,
   `<img src=x onerror=alert(1)>`,
   `"><svg onload=alert(1)>`,
