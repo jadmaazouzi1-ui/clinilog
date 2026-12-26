@@ -16,8 +16,10 @@ export function sanitizeText(input: unknown, maxLen: number): string {
     prev = s;
     // Remove complete script/style blocks including their content.
     s = s.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-    // Strip any remaining tags but keep their inner text.
-    s = s.replace(/<[^<>]*>/g, "");
+    // Strip any remaining tags but keep their inner text. A tag starts with
+    // "<" and then a letter, "/", "!" or "?", so clinical comparisons such as
+    // "BP < 120 and HR > 60" or "Na<135" are left alone.
+    s = s.replace(/<[a-zA-Z/!?][^<>]*>/g, "");
     // Neutralize javascript: fragments that survive tag stripping.
     s = s.replace(/javascript:/gi, "");
   } while (s !== prev);
