@@ -28,3 +28,17 @@ Inventory (live, read-only): 30 tables in `public`, 1 in `private`, 0 views, 18 
 | A4 Fixes as new migrations, old ones untouched | FIXED | `supabase/migrations/20261226120000_security_run_1_access_control.sql`, rollback in `supabase/rollback/` | **Apply after review** |
 | A4 CI fails on a new table without RLS | FIXED | `npm run test:db` runs in `prebuild` (every Netlify build) and in CI; catalog rules cover RLS, `true` policies, anon definer functions, anon grants, default privileges | |
 | A4 Repo can rebuild the database | FIXED | Four early migrations were applied in the dashboard and never saved; `schema.sql` covered 2 of 31 tables | `supabase/baseline/live_schema.sql` (schema only, no data or secrets) |
+
+## Part B: secrets
+
+| Test | Result | Evidence | Fix |
+|---|---|---|---|
+| B1 gitleaks over full git history (151 commits) | PASS | 10 raw hits, all safe: 3 Supabase JWTs in a build folder committed once in `ab74b77` and removed in `84e2419` (decoded: `role: anon`, the public key); per-build Next.js keys in the same folder (regenerated every build, unused since); the SHA-256 hash of the rate limit secret in `20261028020000_rate_limit_secret_hash.sql` (a hash, not the key) | `.gitleaks.toml` allowlists each with a reason; `npm run secrets:scan` now reports no leaks |
+| B1 gitleaks over the working tree | PASS | Hits only in gitignored or untracked files: `.env.local`, `.next/`, `.netlify/`, `tiktok-bot/.env` | None in git. Keep `tiktok-bot/` out of this repo |
+| B1 Keys that must be rotated | PASS | None. No server secret has ever been committed | Optional: rotate `RATE_LIMIT_SECRET` only if it was short or guessable, since its hash is public in git |
+| B2 Build output scan (`.next`, 1,621 files) | PASS | No `sk_live`, `sk_test`, `whsec_`, Resend `re_`, `AIza`, private keys or service role JWT; client bundles hold only the anon JWT; no local secret value appears anywhere in the build | `scripts/scan-build-secrets.mjs` (`npm run secrets:build`) in CI after every build |
+| B2 NEXT_PUBLIC variables are safe | PASS | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public by design, RLS enforced), `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPPORT_EMAIL` | `scripts/security-check.sh` also fails on a `NEXT_PUBLIC_` name containing SECRET, SERVICE, RESEND or GEMINI |
+| B3 `.env` files gitignored | PASS | `.gitignore` line 35 `.env*` with `.env.example` allowed; `git ls-files` holds no `.env` | |
+| B3 `.env.example` complete | FIXED | Missing `EMAIL_MAILING_ADDRESS`, `DIGEST_TEST_SECRET`, `DIGEST_MAX_PER_RUN`, `TRIALS_ENABLED` | Added with comments |
+| B3 Pre-commit secret scan | FIXED | No hook existed | `.githooks/pre-commit` runs `gitleaks --staged`; `npm install` enables it (`prepare` script). Needs `brew install gitleaks` on each machine |
+| B3 CI secret scan | FIXED | None existed | `.github/workflows/security.yml`: gitleaks over full history on every PR, push and weekly; actions pinned to commit SHAs; read-only token |
