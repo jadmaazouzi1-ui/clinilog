@@ -44,7 +44,7 @@ export function forbiddenOrigin() {
 
 /** Generic failure for users; the detail goes to the server log only. */
 export function serverError(tag: string, err: unknown, status = 500) {
-  console.error(`[${tag}]`, err instanceof Error ? err.message : err);
+  console.error(`[${tag}]`, err instanceof Error ? err.message.slice(0, 200) : "unknown");
   return NextResponse.json({ error: "Something went wrong. Please try again." }, { status });
 }
 

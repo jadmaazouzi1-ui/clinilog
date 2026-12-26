@@ -23,7 +23,8 @@
     "test:db": "playwright test -c playwright.db.config.ts",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "secrets:scan": "gitleaks git . --redact --no-banner --config .gitleaks.toml",
-    "secrets:build": "node scripts/scan-build-secrets.mjs"
+    "secrets:build": "node scripts/scan-build-secrets.mjs",
+    "test:unit": "playwright test tests/unit tests/billing/unit.spec.ts tests/billing/abuse.spec.ts tests/security/unit.spec.ts"
   },
   "dependencies": {
     "@google/generative-ai": "0.24.1",
@@ -46,6 +47,7 @@
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.3",
+    "eslint-plugin-security": "^4.2.1",
     "tailwindcss": "4.3.0",
     "typescript": "5.9.3"
   }

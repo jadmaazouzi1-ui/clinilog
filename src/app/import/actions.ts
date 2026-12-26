@@ -58,6 +58,10 @@ export async function bulkImportExperiences(rows: ImportRow[]): Promise<ImportRe
 
   const payload = [];
   for (const [i, r] of rows.entries()) {
+    // Server actions accept any JSON a client sends, not only what the form builds.
+    if (!r || typeof r !== "object") {
+      return { success: false, inserted: 0, error: `Row ${i + 1}: could not be read.` };
+    }
     const hours = parseHours(r.hours);
     const title = sanitizeText(r.title, CAPS.title);
     const organization = sanitizeText(r.organization, CAPS.organization);

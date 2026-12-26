@@ -9,7 +9,8 @@ async function go(url: string, body?: unknown): Promise<string | null> {
     body: JSON.stringify(body ?? {}),
   });
   const json = await res.json().catch(() => ({}));
-  if (res.ok && typeof json.url === "string") {
+  // Only Stripe's own hosted pages: a tampered response cannot send people elsewhere.
+  if (res.ok && typeof json.url === "string" && /^https:\/\/(checkout|billing)\.stripe\.com\//.test(json.url)) {
     window.location.assign(json.url);
     return null;
   }

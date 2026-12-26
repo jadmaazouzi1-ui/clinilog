@@ -50,8 +50,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: No high or critical vulnerabilities
+        run: npm audit --audit-level=high
       - run: npx tsc --noEmit
       - run: node scripts/design-check.mjs && npx eslint src scripts tests
+      - name: Unit security tests (auth flows, billing abuse, XSS, prompt injection, ReDoS)
+        run: npm run test:unit
       - name: RLS red team (in-memory Postgres, fails on a table without RLS)
         run: npm run test:db
       - run: npm run build
@@ -59,3 +63,42 @@ jobs:
         run: npm run secrets:build
       - name: Legal and AI safety checks
         run: node scripts/legal-check.mjs
+
+  osv:
+    name: OSV-Scanner (lockfile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan package-lock.json
+        run: |
+          curl -sSfL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
+          chmod +x osv-scanner
+          ./osv-scanner scan source --lockfile package-lock.json
+
+  semgrep:
+    name: Semgrep (OWASP Top 10, TypeScript, Next.js, React, secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install semgrep==1.190.0
+      - run: semgrep scan --error --metrics off --config p/owasp-top-ten --config p/typescript --config p/nextjs --config p/react --config p/secrets src scripts
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

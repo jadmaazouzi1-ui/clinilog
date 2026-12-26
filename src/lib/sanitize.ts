@@ -5,11 +5,13 @@
 /** Strip HTML/script tags, collapse control chars, trim, cap length. */
 export function sanitizeText(input: unknown, maxLen: number): string {
   if (typeof input !== "string") return "";
-  let s = input;
+  // Bound the work the patterns below can do: tags only make text shorter, so
+  // anything past a generous multiple of maxLen can never be kept anyway.
+  let s = input.length > maxLen * 4 + 1000 ? input.slice(0, maxLen * 4 + 1000) : input;
   // Remove complete script/style blocks including their content.
   s = s.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
   // Strip any remaining tags but keep their inner text.
-  s = s.replace(/<[^>]*>/g, "");
+  s = s.replace(/<[^<>]*>/g, "");
   // Neutralize inline event-handler / javascript: fragments that survive tag stripping.
   s = s.replace(/javascript:/gi, "");
   // Drop control characters except newline/tab.
