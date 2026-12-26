@@ -21,6 +21,9 @@ export function sanitizeText(input: unknown, maxLen: number): string {
     // Neutralize javascript: fragments that survive tag stripping.
     s = s.replace(/javascript:/gi, "");
   } while (s !== prev);
+  // A tag opener with no closing ">" survives the loop ("note <script").
+  // Drop any "<" that could start a tag; "BP < 120" keeps its "<".
+  s = s.replace(/<(?=[a-zA-Z/!?])/g, "");
   // Drop control characters except newline/tab.
   // eslint-disable-next-line no-control-regex
   s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
