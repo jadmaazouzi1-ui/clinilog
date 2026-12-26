@@ -41,7 +41,19 @@ function contentSecurityPolicy(nonce: string) {
   ].join("; ");
 }
 
+// Incident switch (INCIDENT_RESPONSE.md): MAINTENANCE_MODE=true answers every
+// request with a plain 503 page before any session or database work. Stripe
+// retries webhooks for days, so billing events are not lost. /api/health keeps
+// answering so monitors show the site as deliberately down, not broken.
+const MAINTENANCE_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClinicLog MD</title><meta name="robots" content="noindex"></head><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;line-height:1.5"><h1>ClinicLog MD is down for maintenance</h1><p>Your data is safe. We expect to be back shortly. Please try again later.</p></body></html>`;
+
 export async function proxy(request: NextRequest) {
+  if (process.env.MAINTENANCE_MODE === "true" && request.nextUrl.pathname !== "/api/health") {
+    return new NextResponse(MAINTENANCE_PAGE, {
+      status: 503,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "3600", "Cache-Control": "no-store" },
+    });
+  }
   const nonce = btoa(crypto.randomUUID());
   const csp = contentSecurityPolicy(nonce);
 

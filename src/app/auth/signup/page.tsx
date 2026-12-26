@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { logSecurityEvent } from "@/lib/log";
 import { knownAuthMessage } from "@/lib/authMessages";
 import AuthFrame from "@/components/AuthFrame";
 import { LEGAL_VERSION } from "@/lib/legal";
@@ -97,7 +98,7 @@ export default async function SignupPage({
     });
 
     if (error) {
-      console.error("[signup]", error.message);
+      logSecurityEvent("auth.signup_rejected", { reason: error.code ?? "unknown", status: error.status });
       // Only password-policy failures are shown, because the user can act on
       // them. Anything else, including "already registered", takes the same
       // path as a successful signup so the form cannot reveal which emails
