@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logSecurityEvent } from "@/lib/log";
 import type { z } from "zod";
 import { SITE_URL } from "./site";
 
@@ -39,6 +40,7 @@ export function isSameOrigin(request: Request): boolean {
 }
 
 export function forbiddenOrigin() {
+  logSecurityEvent("csrf.origin_rejected");
   return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { logSecurityEvent } from "@/lib/log";
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -79,6 +80,7 @@ export async function beginAi(userId: string, feature: AiFeature, inputChars = 0
   const usage: AiUsage = { used: r.used, limit: ent.ai.perMonth, plan: ent.plan, resetsAt: monthReset.toISOString() };
 
   if (!r.ok) {
+    logSecurityEvent(r.reason === "global" ? "ai.global_cap_reached" : "ai.limit_reached", { userId, action: feature, reason: r.reason });
     if (r.reason === "global") {
       return {
         ok: false,

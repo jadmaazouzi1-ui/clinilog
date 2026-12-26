@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logSecurityEvent } from "@/lib/log";
 import type Stripe from "stripe";
 import { allowedPriceIds, getStripe, isStripeTestMode } from "@/lib/billing/stripe";
 import { markBillingEnforced } from "@/lib/billing/enforce";
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     event = stripe.webhooks.constructEvent(raw, signature, secret);
   } catch {
     // Never log the body or the header.
-    console.error("[stripe-webhook] signature check failed");
+    logSecurityEvent("webhook.signature_failed", { route: "/api/stripe/webhook" });
     return NextResponse.json({ error: "Bad signature." }, { status: 400 });
   }
 
@@ -100,6 +101,7 @@ export async function POST(req: Request) {
   try {
     const outcome = await handleStripeEvent(event as unknown as Parameters<typeof handleStripeEvent>[0], deps);
     if (outcome === "no_user") console.error(`[stripe-webhook] ${event.type} ${event.id}: no matching user`);
+    if (outcome === "user_mismatch") logSecurityEvent("webhook.user_mismatch", { route: "/api/stripe/webhook", action: event.type, reason: event.id });
     return NextResponse.json({ received: true, outcome });
   } catch (err) {
     // Not recorded as processed, so Stripe retries it. Only the event id,
