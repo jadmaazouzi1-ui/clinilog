@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { knownAuthMessage } from "@/lib/authMessages";
 import AuthFrame from "@/components/AuthFrame";
 import { LEGAL_VERSION } from "@/lib/legal";
 import { Notice } from "@/components/ui";
@@ -27,7 +28,7 @@ export default async function SignupPage({
   if (existingUser) redirect("/dashboard");
 
   const params = await searchParams;
-  const pageError = params?.error;
+  const pageError = knownAuthMessage(params?.error);
   // Only A-Z and 2-9 are ever issued, so anything else is discarded rather
   // than stored and echoed back.
   const refCode = (params?.ref ?? "").toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 12);
@@ -131,7 +132,7 @@ export default async function SignupPage({
     >
       {pageError && (
         <div style={{ marginBottom: "var(--sp-3)" }}>
-          <Notice tone="danger">{decodeURIComponent(pageError)}</Notice>
+          <Notice tone="danger">{pageError}</Notice>
         </div>
       )}
       <form action={signup} style={{ display: "grid", gap: "var(--sp-3)" }}>

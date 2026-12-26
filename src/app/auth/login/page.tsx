@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { knownAuthMessage } from "@/lib/authMessages";
 import AuthFrame from "@/components/AuthFrame";
 import { Notice } from "@/components/ui";
 import Link from "next/link";
@@ -23,7 +24,7 @@ export default async function LoginPage({
   if (existingUser) redirect("/dashboard");
 
   const params = await searchParams;
-  const pageError = params?.error;
+  const pageError = knownAuthMessage(params?.error);
   const view = params?.view;
   const sent = params?.sent;
 
@@ -76,7 +77,7 @@ export default async function LoginPage({
 
   const errorNotice = pageError ? (
     <div style={{ marginBottom: "var(--sp-3)" }}>
-      <Notice tone="danger">{decodeURIComponent(pageError)}</Notice>
+      <Notice tone="danger">{pageError}</Notice>
     </div>
   ) : null;
 

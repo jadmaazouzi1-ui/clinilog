@@ -62,3 +62,23 @@ Tests: `tests/billing/abuse.spec.ts` (offline, Stripe's own signing helper with 
 | C4 50 parallel AI requests from a Free user | PASS | `reserve_ai_generation` takes row locks (`for update`) on the daily global row and the user's usage row, so parallel calls queue; 50 at once with a limit of 3 reserve exactly 3 | Test added |
 | C5 Coupons | PASS (config) | Promotion codes are entered on Stripe's page and checked by Stripe; the founding coupon has a redemption cap (100) and a 12 month limit; the app never applies a discount from the request | Check in the Stripe Dashboard that no 100% off code is active |
 | C5 Live mode guard | PASS | A live key is refused unless `ALLOW_LIVE_BILLING=true` | Existing test plus one added |
+
+## Part D: auth flows
+
+Tests: `tests/unit/auth-flows.spec.ts` plus the existing `tests/security/unit.spec.ts`. Live timing and Supabase token behaviour need a test project (see "Needs your hands").
+
+| Test | Result | Evidence | Fix |
+|---|---|---|---|
+| D1 Rate limits on signup, login, password reset | PASS | Per IP and per email through `check_auth_rate_limit` (secret-gated, atomic upsert): signup 5/h per IP and 3/h per email; login 10/h per IP and 20/h per email; reset 3/h per IP and 3/h per email. Supabase's own auth limits apply underneath | Test pins every limit |
+| D1 Resend verification | PASS (N/A) | The app has no resend endpoint; Supabase's built-in limit on its email sends applies | |
+| D1 Account enumeration by message | PASS | Login: one message for unknown email, wrong password and unconfirmed. Reset: same page whether the account exists or a limit was hit. Signup: "already registered" takes the same path as success | Test added |
+| D1 Account enumeration by timing | PASS (by design), live check pending | Reset and signup always call the same code path; login timing is Supabase's. Measuring it needs a test project | Manual |
+| D2 Email verification bypass | PASS | Supabase refuses password sign-in until confirmed (the generic login error covers it); Pro and data pages require a session | Confirm "Confirm email" is on in the dashboard |
+| D2 Reset token reuse and expiry | PASS (Supabase) | Recovery links are one-time PKCE codes exchanged in `/auth/callback`; Supabase expires them (default 1 hour) | Check OTP expiry in the dashboard |
+| D2 Session fixation | PASS | Sessions are created only by Supabase after login or code exchange, which issues new tokens; no session id is accepted from the URL | |
+| D2 Logout invalidation | PASS, one fix | `signOut()` revokes refresh tokens and clears cookies. The access JWT stays valid until it expires (Supabase default 1 hour); shorter JWT expiry is a dashboard setting. Sign-out accepted cross-site POSTs (forced logout) | `/auth/signout` now checks the origin |
+| D2 Open redirects | PASS | `safeNextPath` allows only same-site relative paths (tested against `//`, backslash, absolute, `.evil.com`, `@evil.com`, control characters, `javascript:`); reset and signup links use the canonical origin or an allowlisted host, never the raw Host header | Test added |
+| D2 Error text injection on auth pages | FIXED | `/auth/login?error=` and `/auth/signup?error=` showed any text from the URL (React escapes it, so no XSS, but a crafted link could show "your account is locked, call ...") | Only known messages are shown (`src/lib/authMessages.ts`); a test checks every message the code sends is on the list |
+| D3 CSRF on server actions | PASS | Next.js server actions compare Origin with Host and refuse a mismatch (built in, no `allowedOrigins` widening in `next.config`) | |
+| D3 CSRF on mutating API routes | PASS, one fix | Every POST, PUT, PATCH and DELETE route checks the origin (`isSameOrigin` or `settingsRequest`), a Stripe signature, a cron secret or a signed link. Only sign-out was missing | Test fails on any new mutating route without a guard |
+| D3 Cookie flags | PASS | Supabase session cookies: `Secure` in production, `SameSite=Lax`, `Path=/`. Not `HttpOnly`, by Supabase's design: the browser client reads the session. XSS is the risk that matters for that, covered by the CSP | |
