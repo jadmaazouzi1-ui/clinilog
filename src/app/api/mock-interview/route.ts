@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { AI_MAX_OUTPUT_TOKENS, AI_REQUEST_OPTIONS } from "@/lib/ai/limits";
 import { cleanAiDeep, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -84,7 +85,7 @@ Now produce the questions.`;
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", safetySettings: STRICT_SAFETY_SETTINGS });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", safetySettings: STRICT_SAFETY_SETTINGS, generationConfig: { maxOutputTokens: AI_MAX_OUTPUT_TOKENS } }, AI_REQUEST_OPTIONS);
     const result = await model.generateContent(prompt);
     if (blockedByModel(result.response)) {
       await refundAi(ticket);

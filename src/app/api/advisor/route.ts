@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { AI_MAX_OUTPUT_TOKENS, AI_REQUEST_OPTIONS } from "@/lib/ai/limits";
 import { cleanAiText, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -100,7 +101,7 @@ ${HUMAN_STYLE_RULES}`;
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", systemInstruction: systemPrompt, safetySettings: STRICT_SAFETY_SETTINGS });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", systemInstruction: systemPrompt, safetySettings: STRICT_SAFETY_SETTINGS, generationConfig: { maxOutputTokens: AI_MAX_OUTPUT_TOKENS } }, AI_REQUEST_OPTIONS);
 
     // Gemini requires history to start with a user turn. Each prior message is
     // fenced as data, so a forged "assistant" turn carries no authority.

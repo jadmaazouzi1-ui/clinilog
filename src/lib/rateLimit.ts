@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { logSecurityEvent } from "@/lib/log";
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -53,6 +54,9 @@ export async function checkUserRateLimit(
     if (FAIL_CLOSED.has(action)) return { allowed: false, remaining: 0 };
     return { allowed: true, remaining: max };
   }
+  if (!data.allowed) logSecurityEvent("rate_limit.hit", { action });
+  // The key (an IP or email address) is never logged, only the action.
+  if (!data.allowed) logSecurityEvent("rate_limit.hit", { action });
   return { allowed: !!data.allowed, remaining: Number(data.remaining ?? 0) };
 }
 

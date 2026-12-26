@@ -1,4 +1,5 @@
 import "server-only";
+import { logSecurityEvent } from "@/lib/log";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -15,6 +16,7 @@ import {
 
 /** Records that a safety response happened. No text, no user id. Never throws. */
 export async function logSafetyEvent(supabase: SupabaseClient, feature: AiFeatureName, event: SafetyEvent): Promise<void> {
+  logSecurityEvent("ai.safety_blocked", { action: feature, reason: event });
   try {
     await supabase.rpc("log_ai_safety_event", { p_feature: feature, p_event: event });
   } catch {

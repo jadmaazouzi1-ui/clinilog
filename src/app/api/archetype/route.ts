@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { AI_MAX_OUTPUT_TOKENS, AI_REQUEST_OPTIONS } from "@/lib/ai/limits";
 import { cleanAiDeep, HUMAN_STYLE_RULES } from "@/lib/aiText";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -143,9 +144,10 @@ Now analyze and return the JSON.`;
       systemInstruction: systemPrompt,
       generationConfig: {
         responseMimeType: "application/json",
+        maxOutputTokens: AI_MAX_OUTPUT_TOKENS,
       },
       safetySettings: STRICT_SAFETY_SETTINGS,
-    });
+    }, AI_REQUEST_OPTIONS);
 
     const result = await model.generateContent(userPrompt);
     if (blockedByModel(result.response)) {

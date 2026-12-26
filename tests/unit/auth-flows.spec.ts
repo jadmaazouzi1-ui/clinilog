@@ -60,6 +60,8 @@ test("every mutating API route checks the origin, a signature or a secret", () =
   for (const f of [...files("src/app/api"), ...files("src/app/auth")].filter((p) => p.endsWith("route.ts"))) {
     const src = read(f);
     if (!/export (async )?function (POST|PUT|PATCH|DELETE)/.test(src)) continue;
+    // Browsers post CSP reports without credentials; it only writes a log line.
+    if (f.endsWith("api/csp-report/route.ts")) continue;
     expect(guards.test(src), f).toBe(true);
   }
 });
